@@ -553,6 +553,321 @@
         // Run init when DOM is fully loaded
         window.addEventListener('DOMContentLoaded', init);
 
+        // --- ADD TO 2. STATE ---
+        // Helper to generate a fresh level object
+        function createNewLevel(index) {
+            return {
+                index: index,
+                imageData: null,
+                imageFileName: '',
+                gridSize: 5, // Default grid size
+                subject: '',
+                shuffleState: [],
+                timer: null
+            };
+        }
+
+        // --- 6. PUZZLE ENGINE (NEW) ---
+        function createDerangement(n) {
+            const arr = Array.from({ length: n }, (_, i) => i);
+            for (let attempt = 0; attempt < 100; attempt++) {
+                for (let i = n - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [arr[i], arr[j]] = [arr[j], arr[i]];
+                }
+                let hasFixedPoint = false;
+                for (let i = 0; i < n; i++) {
+                    if (arr[i] === i) { hasFixedPoint = true; break; }
+                }
+                if (!hasFixedPoint) return arr;
+            }
+            // Fallback swap
+            for (let i = 0; i < n - 1; i += 2) {
+                [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
+            }
+            return arr;
+        }
+
+        function renderPuzzleThumbnail(canvas, imageData, gridSize, shuffleState) {
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.onload = () => {
+                const tileW = canvas.width / gridSize;
+                const tileH = canvas.height / gridSize;
+                for (let i = 0; i < shuffleState.length; i++) {
+                    const correctIdx = shuffleState[i];
+                    const srcRow = Math.floor(correctIdx / gridSize);
+                    const srcCol = correctIdx % gridSize;
+                    const destRow = Math.floor(i / gridSize);
+                    const destCol = i % gridSize;
+                    ctx.drawImage(
+                        img,
+                        (srcCol / gridSize) * img.width, (srcRow / gridSize) * img.height,
+                        img.width / gridSize, img.height / gridSize,
+                        destCol * tileW, destRow * tileH,
+                        tileW, tileH
+                    );
+                }
+                // Draw grid lines
+                ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--grid-gap');
+                ctx.lineWidth = 1;
+                for (let r = 0; r <= gridSize; r++) {
+                    ctx.beginPath(); ctx.moveTo(0, r * tileH); ctx.lineTo(canvas.width, r * tileH); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(r * tileW, 0); ctx.lineTo(r * tileW, canvas.height); ctx.stroke();
+                }
+            };
+            img.src = imageData;
+        }
+
+        // --- 7. LAYOUT ENGINE (NEW) ---
+        function calculateLayout(levelCount) {
+            if (levelCount <= 3) return { rows: 1, cols: levelCount };
+            if (levelCount === 4) return { rows: 2, cols: 2 };
+            if (levelCount === 5) return { rows: 1, cols: 5 };
+            if (levelCount === 6) return { rows: 2, cols: 3 };
+            if (levelCount <= 8) return { rows: 2, cols: Math.ceil(levelCount / 2) };
+            if (levelCount === 9) return { rows: 3, cols: 3 };
+            if (levelCount <= 12) return { rows: 3, cols: Math.ceil(levelCount / 3) };
+            if (levelCount <= 15) return { rows: 3, cols: 5 };
+            if (levelCount <= 20) return { rows: 4, cols: 5 };
+            if (levelCount <= 24) return { rows: 4, cols: 6 };
+            return { rows: 5, cols: 6 }; // up to 30
+        }
+
+        function renderSetupCanvas() {
+            const container = document.getElementById('puzzle-grid-container');
+            const placeholder = document.querySelector('#setup-canvas .placeholder-text');
+            container.innerHTML = '';
+
+            const count = activeProject.levels.length;
+            if (count === 0) {
+                placeholder.style.display = 'block';
+                return;
+            }
+            placeholder.style.display = 'none';
+
+            const layout = calculateLayout(count);
+            container.style.display = 'grid';
+            container.style.gridTemplateColumns = `repeat(${layout.cols}, 1fr)`;
+            container.style.gridTemplateRows = `repeat(${layout.rows}, 1fr)`;
+            container.style.gap = `${activeProject.thumbnail.spacing}px`;
+            container.style.width = '85%';
+            container.style.height = '75%';
+            container.style.margin = '10% auto 0';
+
+            activeProject.levels.forEach((level, i) => {
+                const card = document.createElement('div');
+                card.className = 'puzzle-card';
+                card.style.border = `${activeProject.thumbnail.borderWidth}px solid var(--puzzle-border)`;
+                card.style.borderRadius = '8px';
+                card.style.position = 'relative';
+                card.style.overflow = 'hidden';
+                card.style.cursor = 'pointer';
+                card.style.display = 'flex';
+                card.style.flexDirection = 'column';
+                card.style.backgroundColor = 'var(--panel-bg)';
+
+                if (activeProject.thumbnail.showLevelLabels) {
+                    const label = document.createElement('div');
+                    label.textContent = `LEVEL ${i + 1}`;
+                    label.style.textAlign = 'center';
+                    label.style.padding = '4px';
+                    label.style.color = 'var(--level-label)';
+                    label.style.fontSize = '0.8rem';
+                    label.style.fontWeight = 'bold';
+                    card.appendChild(label);
+                }
+
+                const canvasWrapper = document.createElement('div');
+                canvasWrapper.style.flex = '1';
+                canvasWrapper.style.display = 'flex';
+                canvasWrapper.style.alignItems = 'center';
+                canvasWrapper.style.justifyContent = 'center';
+
+                if (level.imageData) {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 300; canvas.height = 300;
+                    canvas.style.width = '100%'; canvas.style.height = '100%'; canvas.style.objectFit = 'cover';
+                    renderPuzzleThumbnail(canvas, level.imageData, level.gridSize, level.shuffleState);
+                    canvasWrapper.appendChild(canvas);
+
+                    // Shuffle Button
+                    const shuffleBtn = document.createElement('button');
+                    shuffleBtn.innerHTML = '🔄';
+                    shuffleBtn.style.position = 'absolute';
+                    shuffleBtn.style.bottom = '8px';
+                    shuffleBtn.style.right = '8px';
+                    shuffleBtn.style.opacity = '0';
+                    shuffleBtn.style.transition = 'opacity 0.2s';
+                    shuffleBtn.onmouseenter = () => shuffleBtn.style.opacity = '1';
+                    shuffleBtn.onmouseleave = () => shuffleBtn.style.opacity = '0';
+                    shuffleBtn.onclick = (e) => {
+                        e.stopPropagation();
+                        level.shuffleState = createDerangement(level.gridSize * level.gridSize);
+                        renderSetupCanvas();
+                    };
+                    card.appendChild(shuffleBtn);
+                    card.onmouseenter = () => shuffleBtn.style.opacity = '1';
+                    card.onmouseleave = () => shuffleBtn.style.opacity = '0';
+
+                } else {
+                    canvasWrapper.innerHTML = `<span style="color: var(--level-label); font-size: 0.8rem; border: 1px dashed var(--level-label); padding: 10px; border-radius: 4px;">Click to upload</span>`;
+                }
+
+                card.appendChild(canvasWrapper);
+
+                // Hidden file input
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.accept = 'image/*';
+                fileInput.style.display = 'none';
+                fileInput.onchange = (e) => {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                            level.imageData = event.target.result;
+                            level.imageFileName = file.name;
+                            level.shuffleState = createDerangement(level.gridSize * level.gridSize);
+                            renderSetupCanvas();
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                };
+                card.appendChild(fileInput);
+                card.onclick = () => fileInput.click();
+
+                container.appendChild(card);
+            });
+        }
+
+        function renderGridConfigList() {
+            const list = document.getElementById('grid-config-list');
+            list.innerHTML = '';
+            const gridOptions = [3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 18, 20];
+
+            activeProject.levels.forEach((level, i) => {
+                const row = document.createElement('div');
+                row.style.display = 'flex';
+                row.style.gap = '8px';
+                row.style.marginBottom = '8px';
+                row.style.alignItems = 'center';
+
+                const label = document.createElement('span');
+                label.textContent = `L${i + 1}:`;
+                label.style.width = '30px';
+
+                const select = document.createElement('select');
+                select.style.padding = '4px';
+                gridOptions.forEach(size => {
+                    const opt = document.createElement('option');
+                    opt.value = size;
+                    opt.textContent = `${size}x${size}`;
+                    if (level.gridSize === size) opt.selected = true;
+                    select.appendChild(opt);
+                });
+                select.onchange = (e) => {
+                    level.gridSize = parseInt(e.target.value);
+                    if (level.imageData) level.shuffleState = createDerangement(level.gridSize * level.gridSize);
+                    renderSetupCanvas();
+                };
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.placeholder = 'Subject name...';
+                input.value = level.subject;
+                input.style.padding = '4px';
+                input.style.flex = '1';
+                input.oninput = (e) => level.subject = e.target.value;
+
+                row.appendChild(label);
+                row.appendChild(select);
+                row.appendChild(input);
+                list.appendChild(row);
+            });
+        }
+
+        // --- UPDATE INITIALIZATION ---
+        function init() {
+            // 1. Populate Level Count dropdown
+            const levelSelect = document.getElementById('select-level-count');
+            levelSelect.innerHTML = '';
+            for (let i = 2; i <= 30; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = `${i} Levels`;
+                if (i === 10) option.selected = true;
+                levelSelect.appendChild(option);
+            }
+
+            // Initialize default levels if empty
+            if (activeProject.levels.length === 0) {
+                for (let i = 0; i < 10; i++) activeProject.levels.push(createNewLevel(i));
+            }
+
+            // Level Count Change Listener
+            levelSelect.addEventListener('change', (e) => {
+                const targetCount = parseInt(e.target.value);
+                const currentCount = activeProject.levels.length;
+                if (targetCount > currentCount) {
+                    for (let i = currentCount; i < targetCount; i++) {
+                        activeProject.levels.push(createNewLevel(i));
+                    }
+                } else if (targetCount < currentCount) {
+                    activeProject.levels.splice(targetCount);
+                }
+                renderGridConfigList();
+                renderSetupCanvas();
+            });
+
+            // Theme & UI Listeners (From Session 1)
+            const themeSelect = document.getElementById('select-theme');
+            themeSelect.addEventListener('change', (e) => applyTheme(e.target.value, activeProject.colors));
+
+            const captionInput = document.getElementById('input-caption');
+            const captionOverlay = document.getElementById('caption-overlay');
+            captionInput.addEventListener('input', (e) => {
+                captionOverlay.textContent = e.target.value;
+                activeProject.caption = e.target.value;
+            });
+
+            // Thumbnail Slider Listeners
+            const titleSize = document.getElementById('slider-title-size');
+            titleSize.addEventListener('input', (e) => {
+                document.getElementById('lbl-title-size').textContent = e.target.value;
+                activeProject.thumbnail.titleSize = parseInt(e.target.value);
+                captionOverlay.style.fontSize = `${e.target.value}px`;
+            });
+
+            const borderWidth = document.getElementById('slider-border-width');
+            borderWidth.addEventListener('input', (e) => {
+                document.getElementById('lbl-border-width').textContent = e.target.value;
+                activeProject.thumbnail.borderWidth = parseInt(e.target.value);
+                renderSetupCanvas();
+            });
+
+            const spacing = document.getElementById('slider-spacing');
+            spacing.addEventListener('input', (e) => {
+                document.getElementById('lbl-spacing').textContent = e.target.value;
+                activeProject.thumbnail.spacing = parseInt(e.target.value);
+                renderSetupCanvas();
+            });
+
+            const toggleLabels = document.getElementById('toggle-labels');
+            toggleLabels.addEventListener('change', (e) => {
+                activeProject.thumbnail.showLevelLabels = e.target.checked;
+                renderSetupCanvas();
+            });
+
+            // Initial Renders
+            applyTheme(activeProject.themePreset);
+            renderGridConfigList();
+            renderSetupCanvas();
+        }
+
+        // Run init when DOM is fully loaded
+        window.addEventListener('DOMContentLoaded', init);
+
     </script>
 </body>
 
