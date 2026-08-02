@@ -691,6 +691,8 @@
                     renderPuzzleThumbnail(canvas, level.imageData, level.gridSize, level.shuffleState);
                     canvasWrapper.appendChild(canvas);
 
+
+
                     // Shuffle Button
                     const shuffleBtn = document.createElement('button');
                     shuffleBtn.innerHTML = '🔄';
@@ -786,6 +788,29 @@
                 list.appendChild(row);
             });
         }
+
+        //subject name input
+        // --- ADD THIS INSIDE YOUR LEVEL CARD CREATION LOOP (Session 2) ---
+        const subjectInput = document.createElement('input');
+        subjectInput.type = 'text';
+        subjectInput.placeholder = `Level ${i + 1} Subject Name...`;
+        subjectInput.value = level.subject || '';
+        subjectInput.style.width = '100%';
+        subjectInput.style.padding = '6px 8px';
+        subjectInput.style.marginTop = '8px';
+        subjectInput.style.backgroundColor = 'var(--input-bg)';
+        subjectInput.style.border = '1px solid var(--input-border)';
+        subjectInput.style.color = 'var(--text-color)';
+        subjectInput.style.borderRadius = '4px';
+        subjectInput.style.fontSize = '0.85rem';
+
+        // Update state and trigger auto-save when typed into
+        subjectInput.addEventListener('input', (e) => {
+            level.subject = e.target.value;
+            triggerAutoSave();
+        });
+
+        card.appendChild(subjectInput);
 
         // --- UPDATE INITIALIZATION ---
         function init() {
