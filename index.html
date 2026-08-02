@@ -1515,6 +1515,99 @@
         // document.getElementById('input-caption').addEventListener('input', triggerAutoSave);
         // etc...
 
+        // --- 16. POLISH & EDGE CASE HANDLERS ---
+
+        // Inject Pause Overlay CSS & HTML dynamically if missing
+        function injectPauseOverlay() {
+            if (document.getElementById('pause-overlay')) return;
+
+            const overlay = document.createElement('div');
+            overlay.id = 'pause-overlay';
+            overlay.style.position = 'absolute';
+            overlay.style.top = '0';
+            overlay.style.left = '0';
+            overlay.style.width = '100%';
+            overlay.style.height = '100%';
+            overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.75)';
+            overlay.style.backdropFilter = 'blur(4px)';
+            overlay.style.display = 'flex';
+            overlay.style.flexDirection = 'column';
+            overlay.style.alignItems = 'center';
+            overlay.style.justifyContent = 'center';
+            overlay.style.zIndex = '1000';
+            overlay.style.opacity = '0';
+            overlay.style.pointerEvents = 'none';
+            overlay.style.transition = 'opacity 0.2s ease';
+
+            overlay.innerHTML = `
+      <h2 style="color: #FFFFFF; font-size: 3rem; font-weight: 800; letter-spacing: 2px; margin-bottom: 10px;">PAUSED</h2>
+      <p style="color: var(--panel-secondary); font-size: 1.1rem;">Press SPACE or click Pause to resume recording</p>
+    `;
+
+            const playCanvas = document.getElementById('play-canvas');
+            if (playCanvas) {
+                playCanvas.style.position = 'relative';
+                playCanvas.appendChild(overlay);
+            }
+        }
+
+        // Toast Notification for Actions
+        function showToast(message, isError = false) {
+            let toast = document.getElementById('rs-toast');
+            if (!toast) {
+                toast = document.createElement('div');
+                toast.id = 'rs-toast';
+                toast.style.position = 'fixed';
+                toast.style.bottom = '30px';
+                toast.style.right = '30px';
+                toast.style.padding = '12px 24px';
+                toast.style.borderRadius = '8px';
+                toast.style.fontFamily = 'var(--font-sans)';
+                toast.style.fontSize = '0.9rem';
+                toast.style.fontWeight = '600';
+                toast.style.zIndex = '9999';
+                toast.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(20px)';
+                document.body.appendChild(toast);
+            }
+
+            toast.textContent = message;
+            toast.style.backgroundColor = isError ? '#EF4444' : 'var(--accent)';
+            toast.style.color = '#FFFFFF';
+            toast.style.boxShadow = '0 10px 25px rgba(0,0,0,0.3)';
+
+            // Show
+            requestAnimationFrame(() => {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateY(0)';
+            });
+
+            // Hide after 2.5s
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(20px)';
+            }, 2500);
+        }
+
+        // --- 17. FINAL QA & INITIALIZATION HOOKS ---
+        const originalInit = window.init || init;
+        init = function () {
+            originalInit();
+            injectPauseOverlay();
+            updateStorageMeter();
+            updateRecentProjectsList();
+            renderTimerExceptions();
+
+            // Safety check for active state container views on load
+            transitionToPhase('setup');
+            showToast('Reveal Studio Long-Form Ready 🚀');
+        };
+
+        // Re-bind window load to execute final init pipeline
+        window.removeEventListener('DOMContentLoaded', originalInit);
+        window.addEventListener('DOMContentLoaded', init);
+
     </script>
 </body>
 
