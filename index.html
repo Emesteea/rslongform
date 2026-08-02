@@ -8,8 +8,8 @@
     <style>
         /* ============================================================
        REVEAL STUDIO — LONG FORM GENERATOR
-       SESSION 3: PLAY PHASE ENGINE
-       CSS DESIGN SYSTEM (extended from Session 2)
+       SESSION 4: END SCREEN + PROJECT MANAGEMENT
+       CSS DESIGN SYSTEM
        ============================================================ */
 
         *,
@@ -54,7 +54,6 @@
             background: #0A0A0F;
             color: var(--panel-text);
             -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
         }
 
         body {
@@ -298,6 +297,12 @@
             background: rgba(239, 68, 68, 0.25);
         }
 
+        .btn-small {
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            border-radius: 6px;
+        }
+
         .action-row {
             display: flex;
             gap: 8px;
@@ -316,7 +321,7 @@
         .canvas-base {
             width: 100%;
             max-width: 100%;
-            aspect-ratio: 16 / 9;
+            aspect-ratio: 16/9;
             border-radius: var(--canvas-radius);
             position: absolute;
             top: 50%;
@@ -368,17 +373,8 @@
             pointer-events: all;
         }
 
-        .showing-setup #play-canvas {
-            opacity: 0;
-            pointer-events: none;
-        }
-
+        .showing-setup #play-canvas,
         .showing-setup #end-canvas {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .showing-play #setup-canvas {
             opacity: 0;
             pointer-events: none;
         }
@@ -388,17 +384,8 @@
             pointer-events: all;
         }
 
+        .showing-play #setup-canvas,
         .showing-play #end-canvas {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .showing-end #setup-canvas {
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        .showing-end #play-canvas {
             opacity: 0;
             pointer-events: none;
         }
@@ -408,6 +395,12 @@
             pointer-events: all;
         }
 
+        .showing-end #setup-canvas,
+        .showing-end #play-canvas {
+            opacity: 0;
+            pointer-events: none;
+        }
+
         .caption-overlay {
             font-weight: 800;
             text-align: center;
@@ -415,7 +408,6 @@
             letter-spacing: -0.5px;
             line-height: 1.15;
             width: 90%;
-            transition: font-size 0.25s ease;
             flex-shrink: 0;
         }
 
@@ -433,7 +425,7 @@
             border-radius: 8px;
             overflow: hidden;
             cursor: pointer;
-            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
             border: var(--thumbnail-border, 3px) solid var(--puzzle-border);
             background: rgba(255, 255, 255, 0.02);
             aspect-ratio: 1;
@@ -461,7 +453,6 @@
             width: 100%;
             height: 100%;
             display: block;
-            object-fit: contain;
         }
 
         .puzzle-card .card-placeholder {
@@ -476,10 +467,6 @@
             padding: 8px;
         }
 
-        .puzzle-card .card-placeholder .icon {
-            font-size: 1.5rem;
-        }
-
         .puzzle-card .card-level-label {
             position: absolute;
             top: 4px;
@@ -492,7 +479,6 @@
             border-radius: 4px;
             letter-spacing: 0.4px;
             pointer-events: none;
-            transition: opacity 0.2s;
         }
 
         .puzzle-card .shuffle-btn {
@@ -503,7 +489,7 @@
             height: 28px;
             border-radius: 50%;
             background: rgba(0, 0, 0, 0.65);
-            color: #FFFFFF;
+            color: #FFF;
             border: 1px solid rgba(255, 255, 255, 0.3);
             cursor: pointer;
             font-size: 0.75rem;
@@ -511,7 +497,7 @@
             align-items: center;
             justify-content: center;
             opacity: 0;
-            transition: opacity 0.2s ease, transform 0.2s ease;
+            transition: opacity 0.2s, transform 0.2s;
             backdrop-filter: blur(4px);
             z-index: 5;
         }
@@ -523,10 +509,6 @@
         .puzzle-card .shuffle-btn:hover {
             transform: scale(1.1);
             background: rgba(0, 0, 0, 0.85);
-        }
-
-        .puzzle-card.no-image .shuffle-btn {
-            display: none;
         }
 
         .empty-state {
@@ -550,18 +532,11 @@
             font-weight: 500;
         }
 
-        .empty-state .hint {
-            font-size: 0.75rem;
-            color: var(--level-label);
-        }
-
-        /* === PLAY CANVAS ELEMENTS === */
         #play-level-label {
             font-size: 1.4rem;
             font-weight: 700;
             color: var(--level-label);
             letter-spacing: 1px;
-            transition: opacity 0.4s ease;
         }
 
         #play-puzzle-container {
@@ -572,7 +547,7 @@
             border-radius: 10px;
             overflow: hidden;
             background: var(--grid-gap);
-            transition: box-shadow 0.5s ease;
+            transition: box-shadow 0.5s;
         }
 
         #play-puzzle-container.glow {
@@ -591,7 +566,6 @@
             color: var(--timer);
             letter-spacing: 1px;
             font-variant-numeric: tabular-nums;
-            transition: color 0.3s;
         }
 
         #play-progress-bar {
@@ -616,7 +590,7 @@
             color: var(--subject);
             opacity: 0;
             transform: translateY(12px);
-            transition: opacity 0.5s ease, transform 0.5s ease;
+            transition: opacity 0.5s, transform 0.5s;
             min-height: 2rem;
         }
 
@@ -641,10 +615,10 @@
             font-size: 2.5rem;
             font-weight: 800;
             letter-spacing: 6px;
-            color: #FFFFFF;
+            color: #FFF;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.3s;
             z-index: 10;
             border-radius: var(--canvas-radius);
         }
@@ -653,7 +627,6 @@
             opacity: 1;
         }
 
-        /* === END CANVAS === */
         #end-grid-container {
             display: grid;
             gap: var(--spacing, 14px);
@@ -661,16 +634,6 @@
             flex: 1;
             align-content: center;
             justify-content: center;
-        }
-
-        #end-caption {
-            font-weight: 800;
-            text-align: center;
-            color: var(--caption);
-            letter-spacing: -0.5px;
-            line-height: 1.15;
-            width: 90%;
-            flex-shrink: 0;
         }
 
         .end-card {
@@ -690,7 +653,6 @@
             inset: 0;
             width: 100%;
             height: 100%;
-            object-fit: contain;
         }
 
         .end-card .end-subject {
@@ -729,7 +691,6 @@
             font-size: 0.72rem;
             color: var(--panel-secondary);
             flex: 1;
-            white-space: nowrap;
         }
 
         .color-picker-row input[type="color"] {
@@ -740,6 +701,32 @@
             cursor: pointer;
             background: var(--input-bg);
             padding: 2px;
+        }
+
+        /* Timer exceptions */
+        #timer-exceptions-container {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .exception-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+        }
+
+        .exception-row select {
+            width: 80px;
+            font-size: 0.72rem;
+            padding: 4px 20px 4px 6px;
+        }
+
+        .exception-row input {
+            width: 60px;
+            font-size: 0.72rem;
+            padding: 4px 6px;
         }
 
         #storage-meter {
@@ -765,7 +752,7 @@
             height: 100%;
             background: #10B981;
             border-radius: 6px;
-            transition: width 0.4s ease, background 0.4s ease;
+            transition: width 0.4s, background 0.4s;
         }
 
         #storage-meter .meter-fill.warning {
@@ -814,7 +801,40 @@
             color: var(--panel-secondary);
         }
 
-        @media (max-width: 1024px) {
+        .recent-item .delete-btn {
+            background: none;
+            border: none;
+            color: #EF4444;
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 2px 6px;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+        }
+
+        .recent-item:hover .delete-btn {
+            opacity: 1;
+        }
+
+        /* Save toast */
+        #save-toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #10B981;
+            color: #FFF;
+            padding: 10px 24px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        @media (max-width:1024px) {
             :root {
                 --panel-width: 320px;
             }
@@ -826,7 +846,7 @@
             }
         }
 
-        @media (max-width: 800px) {
+        @media (max-width:800px) {
             body {
                 overflow-y: auto;
                 padding: 8px;
@@ -847,7 +867,7 @@
             }
 
             #canvas-wrapper {
-                aspect-ratio: 16 / 9;
+                aspect-ratio: 16/9;
                 width: 100%;
                 position: relative;
                 min-height: 0;
@@ -862,19 +882,6 @@
             }
         }
 
-        @media (max-width: 480px) {
-            #control-panel {
-                padding: 10px 8px;
-                gap: 8px;
-                border-radius: 10px;
-            }
-
-            .btn-primary {
-                padding: 10px 16px;
-                font-size: 0.8rem;
-            }
-        }
-
         .hidden {
             display: none !important;
         }
@@ -883,206 +890,145 @@
 
 <body>
     <div id="app-container" class="showing-setup">
-
-        <!-- CONTROL PANEL -->
         <div id="control-panel">
             <div class="panel-header">
-                <h2>🎬 Reveal Studio</h2>
-                <span class="version">Long Form v1.0</span>
+                <h2>🎬 Reveal Studio</h2><span class="version">Long Form v1.0</span>
             </div>
-
-            <div class="form-group">
-                <label>📁 Project Name</label>
-                <input type="text" id="input-project-name" placeholder="My Challenge Video" value="Untitled Project">
-            </div>
-
-            <div class="form-group">
-                <label>🎯 Number of Levels</label>
-                <select id="select-level-count">
-                    <option value="2">2 Levels</option>
-                    <option value="3">3 Levels</option>
-                    <option value="4">4 Levels</option>
-                    <option value="5">5 Levels</option>
-                    <option value="6">6 Levels</option>
-                    <option value="7">7 Levels</option>
-                    <option value="8">8 Levels</option>
-                    <option value="9">9 Levels</option>
-                    <option value="10" selected>10 Levels</option>
-                    <option value="12">12 Levels</option>
-                    <option value="15">15 Levels</option>
-                    <option value="18">18 Levels</option>
-                    <option value="20">20 Levels</option>
-                    <option value="24">24 Levels</option>
-                    <option value="30">30 Levels</option>
-                </select>
-            </div>
-
+            <div class="form-group"><label>📁 Project Name</label><input type="text" id="input-project-name"
+                    value="Untitled Project"></div>
+            <div class="form-group"><label>🎯 Number of Levels</label><select id="select-level-count">
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10" selected>10</option>
+                    <option value="12">12</option>
+                    <option value="15">15</option>
+                    <option value="18">18</option>
+                    <option value="20">20</option>
+                    <option value="24">24</option>
+                    <option value="30">30</option>
+                </select></div>
             <div class="section-label">🔲 Grid Configuration</div>
             <div id="grid-config-list"></div>
-
             <div class="section-label">⏱ Timer Configuration</div>
-            <div class="form-group">
-                <label>Default Timer (seconds)</label>
-                <select id="select-default-timer">
-                    <option value="3">3 seconds</option>
-                    <option value="5">5 seconds</option>
-                    <option value="8">8 seconds</option>
-                    <option value="10">10 seconds</option>
-                    <option value="12">12 seconds</option>
-                    <option value="15" selected>15 seconds</option>
-                    <option value="20">20 seconds</option>
-                    <option value="30">30 seconds</option>
-                    <option value="45">45 seconds</option>
-                    <option value="60">60 seconds</option>
-                </select>
-            </div>
+            <div class="form-group"><label>Default Timer (seconds)</label><select id="select-default-timer">
+                    <option value="3">3s</option>
+                    <option value="5">5s</option>
+                    <option value="8">8s</option>
+                    <option value="10">10s</option>
+                    <option value="12">12s</option>
+                    <option value="15" selected>15s</option>
+                    <option value="20">20s</option>
+                    <option value="30">30s</option>
+                    <option value="45">45s</option>
+                    <option value="60">60s</option>
+                </select></div>
             <div id="timer-exceptions-container"></div>
-
-            <div class="form-group">
-                <label>📝 Caption</label>
-                <input type="text" id="input-caption" placeholder="Can You Beat 15 Seconds?"
-                    value="Can You Beat 15 Seconds?">
-            </div>
-
+            <div class="form-group"><label>📝 Caption</label><input type="text" id="input-caption"
+                    value="Can You Beat 15 Seconds?"></div>
             <div class="section-label">🎞 Transition Settings</div>
             <div class="row">
-                <div class="form-group">
-                    <label>Freeze Duration</label>
-                    <select id="select-freeze-duration">
-                        <option value="1">1 second</option>
-                        <option value="2" selected>2 seconds</option>
-                        <option value="3">3 seconds</option>
-                        <option value="4">4 seconds</option>
-                        <option value="5">5 seconds</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Transition Style</label>
-                    <select id="select-transition-style">
+                <div class="form-group"><label>Freeze</label><select id="select-freeze-duration">
+                        <option value="1">1s</option>
+                        <option value="2" selected>2s</option>
+                        <option value="3">3s</option>
+                        <option value="4">4s</option>
+                        <option value="5">5s</option>
+                    </select></div>
+                <div class="form-group"><label>Style</label><select id="select-transition-style">
                         <option value="fade" selected>Fade</option>
                         <option value="pop">Pop</option>
                         <option value="slide">Slide</option>
                         <option value="zoom">Zoom</option>
-                    </select>
-                </div>
+                    </select></div>
             </div>
-
             <div class="section-label">🎨 Theme</div>
-            <div class="form-group">
-                <label>Preset</label>
-                <select id="select-theme-preset">
+            <div class="form-group"><label>Preset</label><select id="select-theme-preset">
                     <option value="dark" selected>Dark</option>
                     <option value="light">Light</option>
                     <option value="neon">Neon</option>
                     <option value="ocean">Ocean</option>
                     <option value="sunset">Sunset</option>
                     <option value="custom">✨ Custom</option>
-                </select>
-            </div>
+                </select></div>
             <div id="custom-colors-section">
                 <div class="color-picker-row"><label>Background</label><input type="color" id="color-background"
                         value="#0B1120"></div>
-                <div class="color-picker-row"><label>Caption Text</label><input type="color" id="color-caption"
+                <div class="color-picker-row"><label>Caption</label><input type="color" id="color-caption"
                         value="#FFFFFF"></div>
-                <div class="color-picker-row"><label>Subject Text</label><input type="color" id="color-subject"
+                <div class="color-picker-row"><label>Subject</label><input type="color" id="color-subject"
                         value="#F1F5F9"></div>
-                <div class="color-picker-row"><label>Timer Text</label><input type="color" id="color-timer"
-                        value="#38BDF8"></div>
+                <div class="color-picker-row"><label>Timer</label><input type="color" id="color-timer" value="#38BDF8">
+                </div>
                 <div class="color-picker-row"><label>Level Label</label><input type="color" id="color-level-label"
                         value="#94A3B8"></div>
-                <div class="color-picker-row"><label>Puzzle Border</label><input type="color" id="color-puzzle-border"
+                <div class="color-picker-row"><label>Border</label><input type="color" id="color-puzzle-border"
                         value="#1E293B"></div>
-                <div class="color-picker-row"><label>Progress Bar</label><input type="color" id="color-progress"
+                <div class="color-picker-row"><label>Progress</label><input type="color" id="color-progress"
                         value="#3B82F6"></div>
                 <div class="color-picker-row"><label>Progress Bg</label><input type="color" id="color-progress-bg"
                         value="#334155"></div>
                 <div class="color-picker-row"><label>Grid Gap</label><input type="color" id="color-grid-gap"
                         value="#0F172A"></div>
             </div>
-
             <div class="section-label">🖼 Thumbnail Settings</div>
-            <div class="form-group">
-                <label>Title Font Size: <span id="thumbnail-title-size-value">36</span>px</label>
-                <input type="range" id="slider-title-size" min="24" max="64" value="36" step="2">
-            </div>
-            <div class="form-group">
-                <label>Puzzle Border: <span id="thumbnail-border-value">3</span>px</label>
-                <input type="range" id="slider-border-width" min="0" max="10" value="3" step="1">
-            </div>
-            <div class="form-group">
-                <label>Card Spacing: <span id="thumbnail-spacing-value">14</span>px</label>
-                <input type="range" id="slider-spacing" min="8" max="24" value="14" step="1">
-            </div>
-            <div class="form-group" style="flex-direction: row; align-items: center; gap: 8px;">
-                <label style="margin-bottom: 0;">Show Level Labels</label>
-                <input type="checkbox" id="toggle-show-labels" checked style="width: auto;">
-            </div>
-
-            <div class="action-row" style="margin-top: 4px;">
-                <button class="btn-primary" id="btn-play" style="flex: 1.5;">▶ PLAY</button>
-                <button class="btn-secondary" id="btn-save">💾 Save</button>
-                <button class="btn-secondary" id="btn-new-project">📄 New</button>
-            </div>
-
+            <div class="form-group"><label>Title: <span id="thumbnail-title-size-value">36</span>px</label><input
+                    type="range" id="slider-title-size" min="24" max="64" value="36" step="2"></div>
+            <div class="form-group"><label>Border: <span id="thumbnail-border-value">3</span>px</label><input
+                    type="range" id="slider-border-width" min="0" max="10" value="3" step="1"></div>
+            <div class="form-group"><label>Spacing: <span id="thumbnail-spacing-value">14</span>px</label><input
+                    type="range" id="slider-spacing" min="8" max="24" value="14" step="1"></div>
+            <div class="form-group" style="flex-direction:row;align-items:center;gap:8px;"><label>Show
+                    Labels</label><input type="checkbox" id="toggle-show-labels" checked></div>
+            <div class="action-row"><button class="btn-primary" id="btn-play">▶ PLAY</button><button
+                    class="btn-secondary" id="btn-save">💾 Save</button><button class="btn-secondary"
+                    id="btn-new-project">📄 New</button></div>
             <div class="section-label">📂 Recent Projects</div>
-            <div id="recent-projects-list">
-                <div style="font-size:0.72rem;color:var(--panel-secondary);padding:6px 0;">No saved projects yet.</div>
-            </div>
-
+            <div id="recent-projects-list"></div>
             <div id="storage-meter">
                 <div class="meter-label"><span>Storage</span><span id="storage-usage-text">0 MB / 5 MB</span></div>
                 <div class="meter-bar">
-                    <div class="meter-fill" id="storage-meter-fill" style="width:0%;"></div>
+                    <div class="meter-fill" id="storage-meter-fill" style="width:0%"></div>
                 </div>
             </div>
-
-            <div style="font-size:0.6rem;color:var(--panel-secondary);text-align:center;padding-top:4px;">
-                ␣ Space: Pause | → Skip | Esc: Stop | Ctrl+S: Save
-            </div>
+            <div style="font-size:0.6rem;color:var(--panel-secondary);text-align:center;">␣ Pause | → Skip | Esc Stop |
+                Ctrl+S Save</div>
         </div>
-
-        <!-- CANVAS WRAPPER -->
         <div id="canvas-wrapper">
             <div id="setup-canvas" class="canvas-base">
                 <div class="caption-overlay" id="setup-caption" style="font-size:36px;">Can You Beat 15 Seconds?</div>
-                <div id="puzzle-cards-container" style="--spacing:14px;">
-                    <div class="empty-state"><span class="icon">🧩</span><span class="message">No levels configured
-                            yet</span><span class="hint">Select number of levels in the control panel</span></div>
-                </div>
+                <div id="puzzle-cards-container" style="--spacing:14px;"></div>
             </div>
-
             <div id="play-canvas" class="canvas-base">
-                <div class="caption-overlay" id="play-caption" style="font-size:24px;">Can You Beat 15 Seconds?</div>
-                <div id="play-level-label">LEVEL 1 / 10</div>
+                <div class="caption-overlay" id="play-caption" style="font-size:24px;"></div>
+                <div id="play-level-label"></div>
                 <div id="play-puzzle-container"></div>
                 <div id="play-timer">00:00.000</div>
                 <div id="play-progress-bar">
                     <div id="play-progress-fill"></div>
                 </div>
                 <div id="play-subject-reveal"></div>
-                <div id="play-controls">
-                    <button class="btn-secondary" id="btn-pause">⏸ Pause</button>
-                    <button class="btn-secondary" id="btn-skip">⏭ Skip</button>
-                    <button class="btn-danger" id="btn-stop">⏹ Stop</button>
-                </div>
+                <div id="play-controls"><button class="btn-secondary" id="btn-pause">⏸ Pause</button><button
+                        class="btn-secondary" id="btn-skip">⏭ Skip</button><button class="btn-danger" id="btn-stop">⏹
+                        Stop</button></div>
                 <div id="pause-overlay">PAUSED</div>
             </div>
-
             <div id="end-canvas" class="canvas-base">
-                <div class="caption-overlay" id="end-caption" style="font-size:36px;">Can You Beat 15 Seconds?</div>
-                <div id="end-grid-container" style="--spacing:14px;">
-                    <div class="empty-state"><span class="icon">🏁</span><span class="message">End screen will appear
-                            here</span><span class="hint">After all levels complete</span></div>
-                </div>
+                <div class="caption-overlay" id="end-caption" style="font-size:36px;"></div>
+                <div id="end-grid-container" style="--spacing:14px;"></div>
             </div>
         </div>
     </div>
-
     <input type="file" id="hidden-file-input" accept="image/*" style="display:none;">
 
     <script>
         // ============================================================
-        // REVEAL STUDIO — SESSION 3: PLAY PHASE ENGINE
+        // REVEAL STUDIO — SESSION 4: END SCREEN + PROJECT MANAGEMENT
         // ============================================================
 
         const THEME_PRESETS = {
@@ -1092,45 +1038,24 @@
             ocean: { background: '#0C4A6E', captionText: '#E0F2FE', subjectText: '#BAE6FD', timerText: '#38BDF8', levelLabelText: '#7DD3FC', puzzleBorder: '#0369A1', progressBar: '#06B6D4', progressBg: '#075985', gridGap: '#082F49' },
             sunset: { background: '#1A0A0A', captionText: '#FED7AA', subjectText: '#FB923C', timerText: '#F97316', levelLabelText: '#FDBA74', puzzleBorder: '#9A3412', progressBar: '#EA580C', progressBg: '#431407', gridGap: '#2D0A00' },
         };
+        const STORAGE_KEY_PREFIX = 'rs_lf_project_', STORAGE_INDEX_KEY = 'rs_lf_project_index', STORAGE_ACTIVE_KEY = 'rs_lf_active_project_id', MAX_STORAGE_MB = 5;
 
-        const STORAGE_KEY_PREFIX = 'rs_lf_project_';
-        const STORAGE_INDEX_KEY = 'rs_lf_project_index';
-        const STORAGE_ACTIVE_KEY = 'rs_lf_active_project_id';
-        const MAX_STORAGE_MB = 5;
-
-        function generateUUID() {
-            if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
-            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); });
-        }
-        function formatTime(ms) { const ts = ms / 1000; const m = Math.floor(ts / 60); const s = Math.floor(ts % 60); const ms2 = Math.floor((ts % 1) * 1000); return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(ms2).padStart(3, '0')}`; }
+        function generateUUID() { if (crypto?.randomUUID) return crypto.randomUUID(); return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : r & 0x3 | 0x8).toString(16); }); }
+        function formatTime(ms) { const ts = ms / 1000, m = Math.floor(ts / 60), s = Math.floor(ts % 60), ms2 = Math.floor((ts % 1) * 1000); return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(ms2).padStart(3, '0')}`; }
         function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
-        function escapeHTML(str) { const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
+        function escapeHTML(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
         function createDefaultProject() {
-            return {
-                id: generateUUID(), name: 'Untitled Project', createdAt: Date.now(), modifiedAt: Date.now(),
-                caption: 'Can You Beat 15 Seconds?', defaultTimer: 15, timerExceptions: {},
-                freezeDuration: 2, transitionStyle: 'fade', themePreset: 'dark',
-                colors: { ...THEME_PRESETS.dark },
-                thumbnail: { titleSize: 36, borderWidth: 3, spacing: 14, showLevelLabels: true },
-                levels: [],
-            };
+            return { id: generateUUID(), name: 'Untitled Project', createdAt: Date.now(), modifiedAt: Date.now(), caption: 'Can You Beat 15 Seconds?', defaultTimer: 15, timerExceptions: {}, freezeDuration: 2, transitionStyle: 'fade', themePreset: 'dark', colors: { ...THEME_PRESETS.dark }, thumbnail: { titleSize: 36, borderWidth: 3, spacing: 14, showLevelLabels: true }, levels: [] };
         }
 
         let currentProject = createDefaultProject();
         let pendingUploadLevelIndex = null;
+        let autoSaveTimeout = null;
 
         const APP_STATE = {
-            currentPhase: 'setup',
-            activeLevelIndex: 0,
-            playStartTime: null,
-            isPaused: false,
-            pauseElapsed: 0,
-            timerAnimationId: null,
-            reconstructionController: null,
-            currentTiles: [],
-            hasUnsavedChanges: false,
-            isPlaying: false,
+            currentPhase: 'setup', activeLevelIndex: 0, playStartTime: null, isPaused: false, pauseElapsed: 0,
+            timerAnimationId: null, reconstructionController: null, currentTiles: [], hasUnsavedChanges: false, isPlaying: false,
         };
 
         // === STORAGE MANAGER ===
@@ -1151,607 +1076,219 @@
                 } catch (e) { console.error('Save failed:', e); return false; }
             },
             loadProject(id) {
-                try {
-                    const raw = localStorage.getItem(STORAGE_KEY_PREFIX + id);
-                    if (!raw) return null;
-                    const p = JSON.parse(raw);
-                    localStorage.setItem(STORAGE_ACTIVE_KEY, id);
-                    return p;
-                } catch (e) { return null; }
+                try { const r = localStorage.getItem(STORAGE_KEY_PREFIX + id); if (!r) return null; const p = JSON.parse(r); localStorage.setItem(STORAGE_ACTIVE_KEY, id); return p; } catch (e) { return null; }
             },
             deleteProject(id) {
                 localStorage.removeItem(STORAGE_KEY_PREFIX + id);
-                const index = StorageManager.getProjectIndex().filter(p => p.id !== id);
-                localStorage.setItem(STORAGE_INDEX_KEY, JSON.stringify(index));
+                const idx = StorageManager.getProjectIndex().filter(p => p.id !== id);
+                localStorage.setItem(STORAGE_INDEX_KEY, JSON.stringify(idx));
                 if (localStorage.getItem(STORAGE_ACTIVE_KEY) === id) localStorage.removeItem(STORAGE_ACTIVE_KEY);
             },
             getProjectIndex() { try { const r = localStorage.getItem(STORAGE_INDEX_KEY); return r ? JSON.parse(r) : []; } catch (e) { return []; } },
             getStorageUsage() {
-                let bytes = 0;
-                for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('rs_lf_')) bytes += localStorage.getItem(k).length * 2; }
-                return { usedBytes: bytes, usedMB: (bytes / (1024 * 1024)).toFixed(2), percentOfLimit: ((bytes / (MAX_STORAGE_MB * 1024 * 1024)) * 100).toFixed(1) };
+                let b = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('rs_lf_')) b += localStorage.getItem(k).length * 2; }
+                return { usedBytes: b, usedMB: (b / (1024 * 1024)).toFixed(2), percentOfLimit: ((b / (MAX_STORAGE_MB * 1024 * 1024)) * 100).toFixed(1) };
             },
             getAllProjects() { return StorageManager.getProjectIndex().sort((a, b) => b.modifiedAt - a.modifiedAt); },
-            clearAll() { const keys = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('rs_lf_')) keys.push(k); } keys.forEach(k => localStorage.removeItem(k)); },
+            clearAll() { const kk = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('rs_lf_')) kk.push(k); } kk.forEach(k => localStorage.removeItem(k)); },
         };
 
-        // === THEME ENGINE ===
-        function getCurrentColors() {
-            if (currentProject.themePreset === 'custom') return { ...currentProject.colors };
-            return { ...THEME_PRESETS[currentProject.themePreset] };
-        }
-        function applyThemeToCanvas(el, colors) {
-            if (!el) return;
-            el.style.setProperty('--bg', colors.background); el.style.setProperty('--caption', colors.captionText);
-            el.style.setProperty('--subject', colors.subjectText); el.style.setProperty('--timer', colors.timerText);
-            el.style.setProperty('--level-label', colors.levelLabelText); el.style.setProperty('--puzzle-border', colors.puzzleBorder);
-            el.style.setProperty('--progress', colors.progressBar); el.style.setProperty('--progress-bg', colors.progressBg);
-            el.style.setProperty('--grid-gap', colors.gridGap); el.style.background = colors.background;
-        }
-        function applyThemeToAllCanvases(colors) {
-            ['setup-canvas', 'play-canvas', 'end-canvas'].forEach(id => applyThemeToCanvas(document.getElementById(id), colors));
-        }
-        function applyTheme(preset) {
-            currentProject.themePreset = preset;
-            if (preset === 'custom') { if (!currentProject.colors || Object.keys(currentProject.colors).length === 0) currentProject.colors = { ...THEME_PRESETS.dark }; }
-            else currentProject.colors = { ...THEME_PRESETS[preset] };
-            applyThemeToAllCanvases(getCurrentColors());
-            updateCustomColorsUI(preset);
-            APP_STATE.hasUnsavedChanges = true;
-        }
-        function applyCustomColor(key, val) {
-            if (currentProject.themePreset !== 'custom') { currentProject.themePreset = 'custom'; document.getElementById('select-theme-preset').value = 'custom'; }
-            currentProject.colors[key] = val; applyThemeToAllCanvases(getCurrentColors()); APP_STATE.hasUnsavedChanges = true;
-        }
-        function updateCustomColorsUI(preset) {
-            const s = document.getElementById('custom-colors-section');
-            s.classList.toggle('visible', preset === 'custom');
-            const c = getCurrentColors();
-            document.getElementById('color-background').value = c.background; document.getElementById('color-caption').value = c.captionText;
-            document.getElementById('color-subject').value = c.subjectText; document.getElementById('color-timer').value = c.timerText;
-            document.getElementById('color-level-label').value = c.levelLabelText; document.getElementById('color-puzzle-border').value = c.puzzleBorder;
-            document.getElementById('color-progress').value = c.progressBar; document.getElementById('color-progress-bg').value = c.progressBg;
-            document.getElementById('color-grid-gap').value = c.gridGap;
-        }
+        // === THEME ===
+        function getCurrentColors() { return currentProject.themePreset === 'custom' ? { ...currentProject.colors } : { ...THEME_PRESETS[currentProject.themePreset] }; }
+        function applyThemeToCanvas(el, c) { if (!el) return; el.style.setProperty('--bg', c.background); el.style.setProperty('--caption', c.captionText); el.style.setProperty('--subject', c.subjectText); el.style.setProperty('--timer', c.timerText); el.style.setProperty('--level-label', c.levelLabelText); el.style.setProperty('--puzzle-border', c.puzzleBorder); el.style.setProperty('--progress', c.progressBar); el.style.setProperty('--progress-bg', c.progressBg); el.style.setProperty('--grid-gap', c.gridGap); el.style.background = c.background; }
+        function applyThemeToAllCanvases(c) { ['setup-canvas', 'play-canvas', 'end-canvas'].forEach(id => applyThemeToCanvas(document.getElementById(id), c)); }
+        function applyTheme(preset) { currentProject.themePreset = preset; if (preset === 'custom') { if (!currentProject.colors || Object.keys(currentProject.colors).length === 0) currentProject.colors = { ...THEME_PRESETS.dark }; } else currentProject.colors = { ...THEME_PRESETS[preset] }; applyThemeToAllCanvases(getCurrentColors()); updateCustomColorsUI(preset); markDirty(); }
+        function applyCustomColor(key, val) { if (currentProject.themePreset !== 'custom') { currentProject.themePreset = 'custom'; document.getElementById('select-theme-preset').value = 'custom'; } currentProject.colors[key] = val; applyThemeToAllCanvases(getCurrentColors()); markDirty(); }
+        function updateCustomColorsUI(preset) { const s = document.getElementById('custom-colors-section'); s.classList.toggle('visible', preset === 'custom'); const c = getCurrentColors(); document.getElementById('color-background').value = c.background; document.getElementById('color-caption').value = c.captionText; document.getElementById('color-subject').value = c.subjectText; document.getElementById('color-timer').value = c.timerText; document.getElementById('color-level-label').value = c.levelLabelText; document.getElementById('color-puzzle-border').value = c.puzzleBorder; document.getElementById('color-progress').value = c.progressBar; document.getElementById('color-progress-bg').value = c.progressBg; document.getElementById('color-grid-gap').value = c.gridGap; }
 
-        // === LAYOUT ENGINE ===
-        function calculateLayout(n) {
-            if (n <= 3) return { rows: 1, cols: n }; if (n === 4) return { rows: 2, cols: 2 }; if (n === 5) return { rows: 1, cols: 5 };
-            if (n === 6) return { rows: 2, cols: 3 }; if (n <= 8) return { rows: 2, cols: Math.ceil(n / 2) }; if (n === 9) return { rows: 3, cols: 3 };
-            if (n <= 12) return { rows: 3, cols: Math.ceil(n / 3) }; if (n <= 15) return { rows: 3, cols: 5 }; if (n <= 20) return { rows: 4, cols: 5 };
-            if (n <= 24) return { rows: 4, cols: 6 }; return { rows: 5, cols: 6 };
-        }
+        // === LAYOUT ===
+        function calculateLayout(n) { if (n <= 3) return { rows: 1, cols: n }; if (n === 4) return { rows: 2, cols: 2 }; if (n === 5) return { rows: 1, cols: 5 }; if (n === 6) return { rows: 2, cols: 3 }; if (n <= 8) return { rows: 2, cols: Math.ceil(n / 2) }; if (n === 9) return { rows: 3, cols: 3 }; if (n <= 12) return { rows: 3, cols: Math.ceil(n / 3) }; if (n <= 15) return { rows: 3, cols: 5 }; if (n <= 20) return { rows: 4, cols: 5 }; if (n <= 24) return { rows: 4, cols: 6 }; return { rows: 5, cols: 6 }; }
 
-        // === PUZZLE ENGINE ===
-        function createDerangement(n) {
-            if (n <= 1) return [0]; const a = Array.from({ length: n }, (_, i) => i);
-            for (let att = 0; att < 100; att++) {
-                for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; }
-                let fp = false; for (let i = 0; i < n; i++)if (a[i] === i) { fp = true; break; } if (!fp) return a;
-            }
-            for (let i = 0; i < n - 1; i += 2) [a[i], a[i + 1]] = [a[i + 1], a[i]]; if (n % 2 !== 0 && n >= 3) [a[n - 1], a[0]] = [a[0], a[n - 1]]; return a;
-        }
+        // === PUZZLE ===
+        function createDerangement(n) { if (n <= 1) return [0]; const a = Array.from({ length: n }, (_, i) => i); for (let att = 0; att < 100; att++) { for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } let fp = false; for (let i = 0; i < n; i++)if (a[i] === i) { fp = true; break; } if (!fp) return a; } for (let i = 0; i < n - 1; i += 2) [a[i], a[i + 1]] = [a[i + 1], a[i]]; if (n % 2 && n >= 3) [a[n - 1], a[0]] = [a[0], a[n - 1]]; return a; }
         function shuffleLevel(lvl) { const t = lvl.gridSize * lvl.gridSize; lvl.shuffleState = createDerangement(t); return lvl.shuffleState; }
-        function renderPuzzleThumbnail(canvas, imgData, gridSize, shuffle, borderCol, gapCol) {
-            const ctx = canvas.getContext('2d'); const img = new Image();
-            img.onload = () => {
-                const s = Math.min(canvas.width, canvas.height); canvas.width = s; canvas.height = s; const ts = s / gridSize; ctx.clearRect(0, 0, s, s);
-                for (let i = 0; i < shuffle.length; i++) {
-                    const ci = shuffle[i]; const sr = Math.floor(ci / gridSize); const sc = ci % gridSize; const dr = Math.floor(i / gridSize); const dc = i % gridSize;
-                    ctx.drawImage(img, (sc / gridSize) * img.width, (sr / gridSize) * img.height, img.width / gridSize, img.height / gridSize, dc * ts, dr * ts, ts, ts);
-                }
-                ctx.strokeStyle = gapCol || '#0F172A'; ctx.lineWidth = 1; for (let r = 0; r <= gridSize; r++) { ctx.beginPath(); ctx.moveTo(0, r * ts); ctx.lineTo(s, r * ts); ctx.stroke(); ctx.beginPath(); ctx.moveTo(r * ts, 0); ctx.lineTo(r * ts, s); ctx.stroke(); }
-            };
-            img.onerror = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#F00'; ctx.font = '12px sans-serif'; ctx.fillText('Error', 4, 20); };
-            img.src = imgData;
-        }
+        function renderPuzzleThumbnail(canvas, imgData, gridSize, shuffle, borderCol, gapCol) { const ctx = canvas.getContext('2d'), img = new Image(); img.onload = () => { const s = Math.min(canvas.width, canvas.height); canvas.width = s; canvas.height = s; const ts = s / gridSize; ctx.clearRect(0, 0, s, s); for (let i = 0; i < shuffle.length; i++) { const ci = shuffle[i], sr = Math.floor(ci / gridSize), sc = ci % gridSize, dr = Math.floor(i / gridSize), dc = i % gridSize; ctx.drawImage(img, (sc / gridSize) * img.width, (sr / gridSize) * img.height, img.width / gridSize, img.height / gridSize, dc * ts, dr * ts, ts, ts); } ctx.strokeStyle = gapCol || '#0F172A'; ctx.lineWidth = 1; for (let r = 0; r <= gridSize; r++) { ctx.beginPath(); ctx.moveTo(0, r * ts); ctx.lineTo(s, r * ts); ctx.stroke(); ctx.beginPath(); ctx.moveTo(r * ts, 0); ctx.lineTo(r * ts, s); ctx.stroke(); } }; img.onerror = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#F00'; ctx.fillText('Error', 4, 20); }; img.src = imgData; }
 
-        // === RECONSTRUCTION ENGINE ===
+        // === RECONSTRUCTION ===
         function createReconstructionController(level, durationMs, getElapsed, onSwap, onComplete) {
-            let cancelled = false;
-            let timeoutId = null;
-            const totalTiles = level.gridSize * level.gridSize;
-            let tiles = [...level.shuffleState];
-
-            function getMisplaced() {
-                const m = [];
-                for (let i = 0; i < tiles.length; i++) {
-                    if (tiles[i] !== i) m.push(i);
-                }
-                return m;
-            }
-
-            function forceComplete() {
-                if (timeoutId) clearTimeout(timeoutId);
-                // Set all tiles to correct positions
-                for (let i = 0; i < tiles.length; i++) {
-                    if (tiles[i] !== i) {
-                        const targetPos = tiles.indexOf(i);
-                        if (targetPos !== -1 && targetPos !== i) {
-                            [tiles[i], tiles[targetPos]] = [tiles[targetPos], tiles[i]];
-                            if (onSwap) onSwap(i, targetPos, tiles[i], tiles[targetPos]);
-                        }
-                    }
-                }
-                // Final pass: ensure every tile is correct
-                for (let i = 0; i < tiles.length; i++) {
-                    if (tiles[i] !== i) {
-                        const correctPos = tiles.indexOf(i);
-                        if (correctPos !== -1) {
-                            [tiles[i], tiles[correctPos]] = [tiles[correctPos], tiles[i]];
-                            if (onSwap) onSwap(i, correctPos, tiles[i], tiles[correctPos]);
-                        }
-                    }
-                }
-                if (onComplete) onComplete();
-            }
-
-            function performNextSwap(startTime) {
-                if (cancelled) return;
-                const elapsed = getElapsed ? getElapsed() : (performance.now() - startTime);
-                const remaining = durationMs - elapsed;
-                const misplaced = getMisplaced();
-
-                if (misplaced.length === 0) {
-                    if (onComplete) onComplete();
-                    return;
-                }
-
-                if (remaining <= 0) {
-                    forceComplete();
-                    return;
-                }
-
-                const swapsRemaining = misplaced.length;
-                const idealDelay = remaining / swapsRemaining;
-                const jitter = (Math.random() - 0.5) * 0.6 * idealDelay;
-                const nextDelay = clamp(idealDelay + jitter, 30, 500);
-
-                const randomPos = misplaced[Math.floor(Math.random() * misplaced.length)];
-                const targetPos = tiles.indexOf(randomPos);
-
-                if (targetPos !== -1 && targetPos !== randomPos) {
-                    [tiles[randomPos], tiles[targetPos]] = [tiles[targetPos], tiles[randomPos]];
-                    if (onSwap) onSwap(randomPos, targetPos, tiles[randomPos], tiles[targetPos]);
-                }
-
-                timeoutId = setTimeout(() => performNextSwap(startTime), nextDelay);
-            }
-
-            return {
-                start: () => {
-                    cancelled = false;
-                    const startTime = performance.now();
-                    performNextSwap(startTime);
-                },
-                cancel: () => {
-                    cancelled = true;
-                    if (timeoutId) clearTimeout(timeoutId);
-                },
-                forceComplete,
-            };
+            let cancelled = false, timeoutId = null; const tiles = [...level.shuffleState];
+            function getMisplaced() { const m = []; for (let i = 0; i < tiles.length; i++)if (tiles[i] !== i) m.push(i); return m; }
+            function forceComplete() { if (timeoutId) clearTimeout(timeoutId); for (let i = 0; i < tiles.length; i++) { if (tiles[i] !== i) { const tp = tiles.indexOf(i); if (tp !== -1 && tp !== i) { [tiles[i], tiles[tp]] = [tiles[tp], tiles[i]]; if (onSwap) onSwap(i, tp, tiles[i], tiles[tp]); } } } for (let i = 0; i < tiles.length; i++) { if (tiles[i] !== i) { const tp = tiles.indexOf(i); if (tp !== -1) { [tiles[i], tiles[tp]] = [tiles[tp], tiles[i]]; if (onSwap) onSwap(i, tp, tiles[i], tiles[tp]); } } } if (onComplete) onComplete(); }
+            function performNextSwap(startTime) { if (cancelled) return; const elapsed = getElapsed ? getElapsed() : (performance.now() - startTime); const remaining = durationMs - elapsed; const misplaced = getMisplaced(); if (misplaced.length === 0) { if (onComplete) onComplete(); return; } if (remaining <= 0) { forceComplete(); return; } const idealDelay = remaining / misplaced.length; const jitter = (Math.random() - 0.5) * 0.6 * idealDelay; const nextDelay = clamp(idealDelay + jitter, 30, 500); const rp = misplaced[Math.floor(Math.random() * misplaced.length)]; const tp = tiles.indexOf(rp); if (tp !== -1 && tp !== rp) { [tiles[rp], tiles[tp]] = [tiles[tp], tiles[rp]]; if (onSwap) onSwap(rp, tp, tiles[rp], tiles[tp]); } timeoutId = setTimeout(() => performNextSwap(startTime), nextDelay); }
+            return { start: () => { cancelled = false; performNextSwap(performance.now()); }, cancel: () => { cancelled = true; if (timeoutId) clearTimeout(timeoutId); }, forceComplete };
         }
 
-        // === PLAY SEQUENCE ENGINE ===
-        function renderPlayPuzzle(container, level) {
-            container.innerHTML = '';
-            container.style.gridTemplateColumns = `repeat(${level.gridSize}, 1fr)`;
-            APP_STATE.currentTiles = [...level.shuffleState];
-
-            for (let i = 0; i < APP_STATE.currentTiles.length; i++) {
-                const tile = document.createElement('div');
-                tile.className = 'play-tile';
-                tile.dataset.currentPos = i;
-                const ci = APP_STATE.currentTiles[i];
-                const row = Math.floor(ci / level.gridSize);
-                const col = ci % level.gridSize;
-                tile.style.backgroundImage = `url(${level.imageData})`;
-                tile.style.backgroundSize = `${level.gridSize * 100}% ${level.gridSize * 100}%`;
-                tile.style.backgroundPosition = `${(col / (level.gridSize - 1)) * 100}% ${(row / (level.gridSize - 1)) * 100}%`;
-                container.appendChild(tile);
-            }
-        }
-
-        function updatePlayTile(pos, correctIdx, gridSize) {
-            const container = document.getElementById('play-puzzle-container');
-            const tile = container.children[pos];
-            if (!tile) return;
-            const row = Math.floor(correctIdx / gridSize);
-            const col = correctIdx % gridSize;
-            tile.style.backgroundPosition = `${(col / (gridSize - 1)) * 100}% ${(row / (gridSize - 1)) * 100}%`;
-        }
+        // === PLAY ENGINE ===
+        function renderPlayPuzzle(container, level) { container.innerHTML = ''; container.style.gridTemplateColumns = `repeat(${level.gridSize},1fr)`; APP_STATE.currentTiles = [...level.shuffleState]; for (let i = 0; i < APP_STATE.currentTiles.length; i++) { const tile = document.createElement('div'); tile.className = 'play-tile'; tile.dataset.currentPos = i; const ci = APP_STATE.currentTiles[i], row = Math.floor(ci / level.gridSize), col = ci % level.gridSize; tile.style.backgroundImage = `url(${level.imageData})`; tile.style.backgroundSize = `${level.gridSize * 100}% ${level.gridSize * 100}%`; tile.style.backgroundPosition = `${(col / (level.gridSize - 1)) * 100}% ${(row / (level.gridSize - 1)) * 100}%`; container.appendChild(tile); } }
+        function updatePlayTile(pos, correctIdx, gridSize) { const tile = document.getElementById('play-puzzle-container').children[pos]; if (!tile) return; const row = Math.floor(correctIdx / gridSize), col = correctIdx % gridSize; tile.style.backgroundPosition = `${(col / (gridSize - 1)) * 100}% ${(row / (gridSize - 1)) * 100}%`; }
 
         function startPlaySequence() {
-            if (currentProject.levels.length === 0) {
-                alert('Please add at least 2 levels before playing.');
-                return;
-            }
-            const missing = [];
-            currentProject.levels.forEach((lvl, i) => {
-                if (!lvl.imageData) missing.push(`Level ${i + 1} is missing an image.`);
-                if (!lvl.subject || !lvl.subject.trim()) missing.push(`Level ${i + 1} is missing a subject name.`);
-            });
-            if (missing.length > 0) {
-                alert('Cannot play yet:\n\n' + missing.join('\n'));
-                return;
-            }
-
-            APP_STATE.isPlaying = true;
-            APP_STATE.currentPhase = 'play_intro';
-            document.getElementById('app-container').className = 'showing-play';
-            document.getElementById('play-subject-reveal').classList.remove('visible');
-            document.getElementById('play-subject-reveal').textContent = '';
-            document.getElementById('play-puzzle-container').classList.remove('glow');
-            document.getElementById('pause-overlay').classList.remove('visible');
-            APP_STATE.isPaused = false;
-            APP_STATE.pauseElapsed = 0;
-
-            // Show intro briefly then start levels
-            document.getElementById('play-level-label').textContent = 'GET READY...';
-            document.getElementById('play-timer').textContent = '00:00.000';
-            document.getElementById('play-progress-fill').style.width = '0%';
-            document.getElementById('play-puzzle-container').innerHTML = '';
-
-            setTimeout(() => {
-                playLevelSequence(0);
-            }, 1200);
+            if (currentProject.levels.length === 0) { alert('Add at least 2 levels.'); return; }
+            const missing = []; currentProject.levels.forEach((l, i) => { if (!l.imageData) missing.push(`Level ${i + 1}: missing image`); if (!l.subject?.trim()) missing.push(`Level ${i + 1}: missing subject`); });
+            if (missing.length) { alert('Cannot play:\n\n' + missing.join('\n')); return; }
+            APP_STATE.isPlaying = true; APP_STATE.currentPhase = 'play_intro'; document.getElementById('app-container').className = 'showing-play';
+            document.getElementById('play-subject-reveal').classList.remove('visible'); document.getElementById('play-subject-reveal').textContent = '';
+            document.getElementById('play-puzzle-container').classList.remove('glow'); document.getElementById('pause-overlay').classList.remove('visible');
+            APP_STATE.isPaused = false; APP_STATE.pauseElapsed = 0;
+            document.getElementById('play-level-label').textContent = 'GET READY...'; document.getElementById('play-timer').textContent = '00:00.000';
+            document.getElementById('play-progress-fill').style.width = '0%'; document.getElementById('play-puzzle-container').innerHTML = '';
+            setTimeout(() => playLevelSequence(0), 1200);
         }
 
         function playLevelSequence(index) {
             if (!APP_STATE.isPlaying) return;
-            if (index >= currentProject.levels.length) {
-                finishAllLevels();
-                return;
-            }
-
-            APP_STATE.activeLevelIndex = index;
-            APP_STATE.currentPhase = 'level_play';
+            if (index >= currentProject.levels.length) { finishAllLevels(); return; }
+            APP_STATE.activeLevelIndex = index; APP_STATE.currentPhase = 'level_play';
             const level = currentProject.levels[index];
             const timerDuration = (level.timer || currentProject.defaultTimer) * 1000;
-
-            // Show level card
             document.getElementById('play-level-label').textContent = `LEVEL ${index + 1} / ${currentProject.levels.length}`;
-            document.getElementById('play-level-label').style.opacity = '1';
-            document.getElementById('play-subject-reveal').classList.remove('visible');
-            document.getElementById('play-subject-reveal').textContent = '';
+            document.getElementById('play-subject-reveal').classList.remove('visible'); document.getElementById('play-subject-reveal').textContent = '';
             document.getElementById('play-puzzle-container').classList.remove('glow');
-            document.getElementById('play-timer').textContent = '00:00.000';
-            document.getElementById('play-progress-fill').style.width = '0%';
-
-            // Render puzzle
+            document.getElementById('play-timer').textContent = '00:00.000'; document.getElementById('play-progress-fill').style.width = '0%';
             renderPlayPuzzle(document.getElementById('play-puzzle-container'), level);
-
-            // Short delay for level card to be seen
-            setTimeout(() => {
-                if (!APP_STATE.isPlaying || APP_STATE.currentPhase !== 'level_play') return;
-                startLevelTimer(level, timerDuration, () => {
-                    // Level complete callback
-                    onLevelComplete(level, index);
-                });
-            }, 500);
+            setTimeout(() => { if (!APP_STATE.isPlaying || APP_STATE.currentPhase !== 'level_play') return; startLevelTimer(level, timerDuration, () => onLevelComplete(level, index)); }, 500);
         }
 
         function startLevelTimer(level, durationMs, onComplete) {
-            APP_STATE.playStartTime = performance.now();
-            APP_STATE.pauseElapsed = 0;
-            APP_STATE.isPaused = false;
-
-            let completed = false;
-            const container = document.getElementById('play-puzzle-container');
-
-            function getElapsed() {
-                if (APP_STATE.isPaused) return APP_STATE.pauseElapsed;
-                return APP_STATE.pauseElapsed + (performance.now() - APP_STATE.playStartTime);
+            APP_STATE.playStartTime = performance.now(); APP_STATE.pauseElapsed = 0; APP_STATE.isPaused = false; let completed = false;
+            function getElapsed() { return APP_STATE.isPaused ? APP_STATE.pauseElapsed : APP_STATE.pauseElapsed + (performance.now() - APP_STATE.playStartTime); }
+            function handleSwap(a, b, va, vb) { APP_STATE.currentTiles[a] = va; APP_STATE.currentTiles[b] = vb; updatePlayTile(a, va, level.gridSize); updatePlayTile(b, vb, level.gridSize); }
+            function handleDone() { if (completed) return; completed = true; for (let i = 0; i < APP_STATE.currentTiles.length; i++) { updatePlayTile(i, i, level.gridSize); APP_STATE.currentTiles[i] = i; } }
+            const ctrl = createReconstructionController(level, durationMs, getElapsed, handleSwap, handleDone);
+            APP_STATE.reconstructionController = ctrl; ctrl.start();
+            function loop() {
+                if (!APP_STATE.isPlaying || APP_STATE.currentPhase !== 'level_play' || completed) return;
+                const e = getElapsed(), p = Math.min(e / durationMs, 1); document.getElementById('play-timer').textContent = formatTime(e); document.getElementById('play-progress-fill').style.width = (p * 100) + '%';
+                if (p >= 1 && !completed) { completed = true; if (APP_STATE.reconstructionController) APP_STATE.reconstructionController.forceComplete(); document.getElementById('play-puzzle-container').classList.add('glow'); document.getElementById('play-subject-reveal').textContent = level.subject; document.getElementById('play-subject-reveal').classList.add('visible'); document.getElementById('play-progress-fill').style.width = '100%'; document.getElementById('play-timer').textContent = formatTime(durationMs); setTimeout(() => { if (APP_STATE.isPlaying && APP_STATE.currentPhase === 'level_play') onComplete(); }, currentProject.freezeDuration * 1000); return; }
+                if (!APP_STATE.isPaused) APP_STATE.timerAnimationId = requestAnimationFrame(loop);
             }
-
-            function handleSwap(posA, posB, newValA, newValB) {
-                APP_STATE.currentTiles[posA] = newValA;
-                APP_STATE.currentTiles[posB] = newValB;
-                updatePlayTile(posA, newValA, level.gridSize);
-                updatePlayTile(posB, newValB, level.gridSize);
-            }
-
-            function handleReconstructionComplete() {
-                if (completed) return;
-                completed = true;
-                // Ensure all tiles visually correct
-                for (let i = 0; i < APP_STATE.currentTiles.length; i++) {
-                    updatePlayTile(i, i, level.gridSize);
-                    APP_STATE.currentTiles[i] = i;
-                }
-                // Glow + reveal handled by timer completion
-            }
-
-            const controller = createReconstructionController(
-                level, durationMs, getElapsed, handleSwap, handleReconstructionComplete
-            );
-            APP_STATE.reconstructionController = controller;
-            controller.start();
-
-            // Timer animation loop
-            function timerLoop() {
-                if (!APP_STATE.isPlaying || APP_STATE.currentPhase !== 'level_play') return;
-                if (completed) return;
-
-                const elapsed = getElapsed();
-                const progress = Math.min(elapsed / durationMs, 1);
-
-                document.getElementById('play-timer').textContent = formatTime(elapsed);
-                document.getElementById('play-progress-fill').style.width = (progress * 100) + '%';
-
-                if (progress >= 1 && !completed) {
-                    completed = true;
-                    if (APP_STATE.reconstructionController) {
-                        APP_STATE.reconstructionController.forceComplete();
-                    }
-                    // Glow + reveal
-                    document.getElementById('play-puzzle-container').classList.add('glow');
-                    document.getElementById('play-subject-reveal').textContent = level.subject;
-                    document.getElementById('play-subject-reveal').classList.add('visible');
-                    document.getElementById('play-progress-fill').style.width = '100%';
-                    document.getElementById('play-timer').textContent = formatTime(durationMs);
-
-                    // After freeze, call onComplete
-                    setTimeout(() => {
-                        if (APP_STATE.isPlaying && APP_STATE.currentPhase === 'level_play') {
-                            onComplete();
-                        }
-                    }, currentProject.freezeDuration * 1000);
-                    return;
-                }
-
-                if (!APP_STATE.isPaused) {
-                    APP_STATE.timerAnimationId = requestAnimationFrame(timerLoop);
-                }
-            }
-
-            APP_STATE.timerAnimationId = requestAnimationFrame(timerLoop);
+            APP_STATE.timerAnimationId = requestAnimationFrame(loop);
         }
 
         function onLevelComplete(level, index) {
             if (!APP_STATE.isPlaying) return;
-            if (APP_STATE.reconstructionController) {
-                APP_STATE.reconstructionController.cancel();
-                APP_STATE.reconstructionController = null;
-            }
-            if (APP_STATE.timerAnimationId) {
-                cancelAnimationFrame(APP_STATE.timerAnimationId);
-                APP_STATE.timerAnimationId = null;
-            }
-
-            // Transition to next level
-            const nextIndex = index + 1;
-            if (nextIndex >= currentProject.levels.length) {
-                finishAllLevels();
-                return;
-            }
-
-            // Apply transition style
-            const style = currentProject.transitionStyle;
-            const playCanvas = document.getElementById('play-canvas');
-            playCanvas.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
-
-            if (style === 'fade') {
-                playCanvas.style.opacity = '0';
-            } else if (style === 'pop') {
-                playCanvas.style.opacity = '0';
-                playCanvas.style.transform = 'translate(-50%, -50%) scale(0.9)';
-            } else if (style === 'slide') {
-                playCanvas.style.opacity = '0';
-                playCanvas.style.transform = 'translate(calc(-50% + 40px), -50%)';
-            } else if (style === 'zoom') {
-                playCanvas.style.opacity = '0';
-                playCanvas.style.transform = 'translate(-50%, -50%) scale(0.8)';
-            }
-
-            setTimeout(() => {
-                // Reset transform
-                playCanvas.style.transition = 'none';
-                playCanvas.style.opacity = '1';
-                playCanvas.style.transform = 'translate(-50%, -50%) scale(1)';
-                // Force reflow
-                playCanvas.offsetHeight;
-                playCanvas.style.transition = 'opacity 0.4s ease';
-
-                playLevelSequence(nextIndex);
-            }, 350);
+            if (APP_STATE.reconstructionController) { APP_STATE.reconstructionController.cancel(); APP_STATE.reconstructionController = null; }
+            if (APP_STATE.timerAnimationId) { cancelAnimationFrame(APP_STATE.timerAnimationId); APP_STATE.timerAnimationId = null; }
+            const next = index + 1; if (next >= currentProject.levels.length) { finishAllLevels(); return; }
+            const pc = document.getElementById('play-canvas'), style = currentProject.transitionStyle; pc.style.transition = 'opacity 0.35s,transform 0.35s';
+            if (style === 'fade') pc.style.opacity = '0';
+            else if (style === 'pop') { pc.style.opacity = '0'; pc.style.transform = 'translate(-50%,-50%) scale(0.9)'; }
+            else if (style === 'slide') { pc.style.opacity = '0'; pc.style.transform = 'translate(calc(-50% + 40px),-50%)'; }
+            else if (style === 'zoom') { pc.style.opacity = '0'; pc.style.transform = 'translate(-50%,-50%) scale(0.8)'; }
+            setTimeout(() => { pc.style.transition = 'none'; pc.style.opacity = '1'; pc.style.transform = 'translate(-50%,-50%) scale(1)'; pc.offsetHeight; pc.style.transition = 'opacity 0.4s'; playLevelSequence(next); }, 350);
         }
 
         function finishAllLevels() {
-            APP_STATE.isPlaying = false;
-            APP_STATE.currentPhase = 'end_screen';
-            if (APP_STATE.reconstructionController) {
-                APP_STATE.reconstructionController.cancel();
-                APP_STATE.reconstructionController = null;
-            }
-            if (APP_STATE.timerAnimationId) {
-                cancelAnimationFrame(APP_STATE.timerAnimationId);
-                APP_STATE.timerAnimationId = null;
-            }
-
-            document.getElementById('app-container').className = 'showing-end';
-            renderEndScreen();
+            APP_STATE.isPlaying = false; APP_STATE.currentPhase = 'end_screen';
+            if (APP_STATE.reconstructionController) { APP_STATE.reconstructionController.cancel(); APP_STATE.reconstructionController = null; }
+            if (APP_STATE.timerAnimationId) { cancelAnimationFrame(APP_STATE.timerAnimationId); APP_STATE.timerAnimationId = null; }
+            document.getElementById('app-container').className = 'showing-end'; renderEndScreen();
         }
 
         function renderEndScreen() {
-            const container = document.getElementById('end-grid-container');
-            const levels = currentProject.levels;
-            const layout = calculateLayout(levels.length);
-            container.innerHTML = '';
-            container.style.gridTemplateColumns = `repeat(${layout.cols}, 1fr)`;
-            container.style.gridTemplateRows = `repeat(${layout.rows}, 1fr)`;
-
+            const container = document.getElementById('end-grid-container'), levels = currentProject.levels, layout = calculateLayout(levels.length);
+            container.innerHTML = ''; container.style.gridTemplateColumns = `repeat(${layout.cols},1fr)`; container.style.gridTemplateRows = `repeat(${layout.rows},1fr)`;
             levels.forEach((level, i) => {
-                const card = document.createElement('div');
-                card.className = 'end-card';
-
-                const canvas = document.createElement('canvas');
-                canvas.width = 200;
-                canvas.height = 200;
-                card.appendChild(canvas);
-
-                const subjectLabel = document.createElement('div');
-                subjectLabel.className = 'end-subject';
-                subjectLabel.textContent = level.subject || `Level ${i + 1}`;
-                card.appendChild(subjectLabel);
-
+                const card = document.createElement('div'); card.className = 'end-card';
+                const canvas = document.createElement('canvas'); canvas.width = 200; canvas.height = 200; card.appendChild(canvas);
+                const sub = document.createElement('div'); sub.className = 'end-subject'; sub.textContent = level.subject || `Level ${i + 1}`; card.appendChild(sub);
                 container.appendChild(card);
-
-                // Render solved thumbnail (no shuffle — correct order)
-                requestAnimationFrame(() => {
-                    const solvedState = Array.from({ length: level.gridSize * level.gridSize }, (_, idx) => idx);
-                    renderPuzzleThumbnail(canvas, level.imageData, level.gridSize, solvedState, getCurrentColors().puzzleBorder, getCurrentColors().gridGap);
-                });
+                requestAnimationFrame(() => { const solved = Array.from({ length: level.gridSize * level.gridSize }, (_, idx) => idx); renderPuzzleThumbnail(canvas, level.imageData, level.gridSize, solved, getCurrentColors().puzzleBorder, getCurrentColors().gridGap); });
             });
         }
 
         function pausePlay() {
-            if (!APP_STATE.isPlaying) return;
-            APP_STATE.isPaused = !APP_STATE.isPaused;
+            if (!APP_STATE.isPlaying) return; APP_STATE.isPaused = !APP_STATE.isPaused;
             const overlay = document.getElementById('pause-overlay');
-            if (APP_STATE.isPaused) {
-                APP_STATE.pauseElapsed += performance.now() - APP_STATE.playStartTime;
-                if (APP_STATE.timerAnimationId) cancelAnimationFrame(APP_STATE.timerAnimationId);
-                if (APP_STATE.reconstructionController) APP_STATE.reconstructionController.cancel();
-                overlay.classList.add('visible');
-            } else {
-                APP_STATE.playStartTime = performance.now();
-                overlay.classList.remove('visible');
-                // Resume reconstruction
-                const level = currentProject.levels[APP_STATE.activeLevelIndex];
-                const remaining = (level.timer || currentProject.defaultTimer) * 1000 - APP_STATE.pauseElapsed;
-                if (remaining > 0) {
-                    const controller = createReconstructionController(
-                        level, (level.timer || currentProject.defaultTimer) * 1000,
-                        () => APP_STATE.isPaused ? APP_STATE.pauseElapsed : APP_STATE.pauseElapsed + (performance.now() - APP_STATE.playStartTime),
-                        (posA, posB, newValA, newValB) => {
-                            APP_STATE.currentTiles[posA] = newValA;
-                            APP_STATE.currentTiles[posB] = newValB;
-                            updatePlayTile(posA, newValA, level.gridSize);
-                            updatePlayTile(posB, newValB, level.gridSize);
-                        },
-                        () => { }
-                    );
-                    APP_STATE.reconstructionController = controller;
-                    controller.start();
-                }
-                // Restart timer loop
-                function resumeLoop() {
-                    if (!APP_STATE.isPlaying || APP_STATE.currentPhase !== 'level_play' || APP_STATE.isPaused) return;
-                    const elapsed = APP_STATE.isPaused ? APP_STATE.pauseElapsed : APP_STATE.pauseElapsed + (performance.now() - APP_STATE.playStartTime);
-                    const durationMs = (level.timer || currentProject.defaultTimer) * 1000;
-                    const progress = Math.min(elapsed / durationMs, 1);
-                    document.getElementById('play-timer').textContent = formatTime(elapsed);
-                    document.getElementById('play-progress-fill').style.width = (progress * 100) + '%';
-                    if (progress >= 1) {
-                        if (APP_STATE.reconstructionController) APP_STATE.reconstructionController.forceComplete();
-                        document.getElementById('play-puzzle-container').classList.add('glow');
-                        document.getElementById('play-subject-reveal').textContent = level.subject;
-                        document.getElementById('play-subject-reveal').classList.add('visible');
-                        setTimeout(() => { if (APP_STATE.isPlaying) onLevelComplete(level, APP_STATE.activeLevelIndex); }, currentProject.freezeDuration * 1000);
-                        return;
-                    }
-                    APP_STATE.timerAnimationId = requestAnimationFrame(resumeLoop);
-                }
-                APP_STATE.timerAnimationId = requestAnimationFrame(resumeLoop);
+            if (APP_STATE.isPaused) { APP_STATE.pauseElapsed += performance.now() - APP_STATE.playStartTime; if (APP_STATE.timerAnimationId) cancelAnimationFrame(APP_STATE.timerAnimationId); if (APP_STATE.reconstructionController) APP_STATE.reconstructionController.cancel(); overlay.classList.add('visible'); }
+            else {
+                APP_STATE.playStartTime = performance.now(); overlay.classList.remove('visible');
+                const level = currentProject.levels[APP_STATE.activeLevelIndex], dur = (level.timer || currentProject.defaultTimer) * 1000, rem = dur - APP_STATE.pauseElapsed;
+                if (rem > 0) { const ctrl = createReconstructionController(level, dur, () => APP_STATE.isPaused ? APP_STATE.pauseElapsed : APP_STATE.pauseElapsed + (performance.now() - APP_STATE.playStartTime), (a, b, va, vb) => { APP_STATE.currentTiles[a] = va; APP_STATE.currentTiles[b] = vb; updatePlayTile(a, va, level.gridSize); updatePlayTile(b, vb, level.gridSize); }, () => { }); APP_STATE.reconstructionController = ctrl; ctrl.start(); }
+                function rl() { if (!APP_STATE.isPlaying || APP_STATE.currentPhase !== 'level_play' || APP_STATE.isPaused) return; const e = APP_STATE.isPaused ? APP_STATE.pauseElapsed : APP_STATE.pauseElapsed + (performance.now() - APP_STATE.playStartTime); const p = Math.min(e / dur, 1); document.getElementById('play-timer').textContent = formatTime(e); document.getElementById('play-progress-fill').style.width = (p * 100) + '%'; if (p >= 1) { if (APP_STATE.reconstructionController) APP_STATE.reconstructionController.forceComplete(); document.getElementById('play-puzzle-container').classList.add('glow'); document.getElementById('play-subject-reveal').textContent = level.subject; document.getElementById('play-subject-reveal').classList.add('visible'); setTimeout(() => { if (APP_STATE.isPlaying) onLevelComplete(level, APP_STATE.activeLevelIndex); }, currentProject.freezeDuration * 1000); return; } APP_STATE.timerAnimationId = requestAnimationFrame(rl); }
+                APP_STATE.timerAnimationId = requestAnimationFrame(rl);
             }
         }
 
-        function skipCurrentLevel() {
-            if (!APP_STATE.isPlaying || APP_STATE.currentPhase !== 'level_play') return;
-            if (APP_STATE.reconstructionController) {
-                APP_STATE.reconstructionController.forceComplete();
-            }
-        }
-
+        function skipCurrentLevel() { if (!APP_STATE.isPlaying || APP_STATE.currentPhase !== 'level_play') return; if (APP_STATE.reconstructionController) APP_STATE.reconstructionController.forceComplete(); }
         function stopPlaySequence() {
-            APP_STATE.isPlaying = false;
-            if (APP_STATE.reconstructionController) {
-                APP_STATE.reconstructionController.cancel();
-                APP_STATE.reconstructionController = null;
-            }
-            if (APP_STATE.timerAnimationId) {
-                cancelAnimationFrame(APP_STATE.timerAnimationId);
-                APP_STATE.timerAnimationId = null;
-            }
-            APP_STATE.isPaused = false;
-            document.getElementById('app-container').className = 'showing-setup';
-            APP_STATE.currentPhase = 'setup';
-            document.getElementById('pause-overlay').classList.remove('visible');
-            document.getElementById('play-puzzle-container').innerHTML = '';
-            document.getElementById('play-timer').textContent = '00:00.000';
-            document.getElementById('play-progress-fill').style.width = '0%';
-            document.getElementById('play-subject-reveal').classList.remove('visible');
-            document.getElementById('play-subject-reveal').textContent = '';
+            APP_STATE.isPlaying = false; if (APP_STATE.reconstructionController) { APP_STATE.reconstructionController.cancel(); APP_STATE.reconstructionController = null; }
+            if (APP_STATE.timerAnimationId) { cancelAnimationFrame(APP_STATE.timerAnimationId); APP_STATE.timerAnimationId = null; }
+            APP_STATE.isPaused = false; document.getElementById('app-container').className = 'showing-setup'; APP_STATE.currentPhase = 'setup';
+            document.getElementById('pause-overlay').classList.remove('visible'); document.getElementById('play-puzzle-container').innerHTML = '';
+            document.getElementById('play-timer').textContent = '00:00.000'; document.getElementById('play-progress-fill').style.width = '0%';
+            document.getElementById('play-subject-reveal').classList.remove('visible'); document.getElementById('play-subject-reveal').textContent = '';
             document.getElementById('play-puzzle-container').classList.remove('glow');
         }
 
         // === LEVEL MANAGEMENT ===
-        function createDefaultLevel(index) {
-            return { index, imageData: null, imageFileName: '', gridSize: clamp(index + 2, 3, 20), subject: '', shuffleState: [], timer: null };
-        }
+        function createDefaultLevel(index) { return { index, imageData: null, imageFileName: '', gridSize: clamp(index + 2, 3, 20), subject: '', shuffleState: [], timer: null }; }
         function updateLevelCount(newCount) {
-            const old = currentProject.levels.length;
-            if (newCount === old) return;
-            if (newCount > old) { for (let i = old; i < newCount; i++) currentProject.levels.push(createDefaultLevel(i)); }
-            else {
-                currentProject.levels.splice(newCount);
-                Object.keys(currentProject.timerExceptions).forEach(k => { if (parseInt(k) >= newCount) delete currentProject.timerExceptions[k]; });
-            }
-            currentProject.levels.forEach((l, i) => l.index = i);
-            APP_STATE.hasUnsavedChanges = true;
-            renderGridConfigList();
-            renderSetupCanvas();
+            const old = currentProject.levels.length; if (newCount === old) return;
+            if (newCount > old) { for (let i = old; i < newCount; i++)currentProject.levels.push(createDefaultLevel(i)); }
+            else { currentProject.levels.splice(newCount); const newExc = {}; Object.entries(currentProject.timerExceptions).forEach(([k, v]) => { if (parseInt(k) < newCount) newExc[k] = v; }); currentProject.timerExceptions = newExc; }
+            currentProject.levels.forEach((l, i) => l.index = i); markDirty(); renderGridConfigList(); renderSetupCanvas(); renderTimerExceptions();
         }
 
         function renderGridConfigList() {
-            const container = document.getElementById('grid-config-list');
-            const levels = currentProject.levels;
-            if (levels.length === 0) { container.innerHTML = '<div style="font-size:0.72rem;color:var(--panel-secondary);padding:8px 0;">Select number of levels above to configure.</div>'; return; }
-            container.innerHTML = '';
-            levels.forEach((level, i) => {
+            const container = document.getElementById('grid-config-list'), levels = currentProject.levels;
+            if (!levels.length) { container.innerHTML = '<div style="font-size:0.72rem;color:var(--panel-secondary);padding:8px 0;">Select number of levels above.</div>'; return; }
+            container.innerHTML = ''; levels.forEach((level, i) => {
                 const row = document.createElement('div'); row.className = 'grid-config-row';
                 const lbl = document.createElement('span'); lbl.className = 'level-num'; lbl.textContent = `L${i + 1}`;
                 const gs = document.createElement('select');[3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 18, 20].forEach(sz => { const o = document.createElement('option'); o.value = sz; o.textContent = `${sz}×${sz}`; if (sz === level.gridSize) o.selected = true; gs.appendChild(o); });
-                gs.addEventListener('change', e => { level.gridSize = parseInt(e.target.value); shuffleLevel(level); renderSetupCanvas(); APP_STATE.hasUnsavedChanges = true; });
-                const si = document.createElement('input'); si.type = 'text'; si.placeholder = 'Subject name'; si.value = level.subject || ''; si.addEventListener('input', e => { level.subject = e.target.value; APP_STATE.hasUnsavedChanges = true; });
+                gs.addEventListener('change', e => { level.gridSize = parseInt(e.target.value); shuffleLevel(level); renderSetupCanvas(); markDirty(); });
+                const si = document.createElement('input'); si.type = 'text'; si.placeholder = 'Subject name'; si.value = level.subject || ''; si.addEventListener('input', e => { level.subject = e.target.value; markDirty(); });
                 row.appendChild(lbl); row.appendChild(gs); row.appendChild(si); container.appendChild(row);
             });
         }
 
         function renderSetupCanvas() {
-            const container = document.getElementById('puzzle-cards-container');
-            const levels = currentProject.levels;
-            const colors = getCurrentColors();
-            container.style.setProperty('--thumbnail-border', currentProject.thumbnail.borderWidth + 'px');
-            container.style.setProperty('--spacing', currentProject.thumbnail.spacing + 'px');
+            const container = document.getElementById('puzzle-cards-container'), levels = currentProject.levels, colors = getCurrentColors();
+            container.style.setProperty('--thumbnail-border', currentProject.thumbnail.borderWidth + 'px'); container.style.setProperty('--spacing', currentProject.thumbnail.spacing + 'px');
             document.getElementById('end-grid-container').style.setProperty('--spacing', currentProject.thumbnail.spacing + 'px');
-            document.getElementById('end-grid-container').style.setProperty('--thumbnail-border', currentProject.thumbnail.borderWidth + 'px');
-
-            if (levels.length === 0) {
-                container.innerHTML = ''; container.style.gridTemplateColumns = ''; container.style.gridTemplateRows = '';
-                const empty = document.createElement('div'); empty.className = 'empty-state'; empty.innerHTML = '<span class="icon">🧩</span><span class="message">No levels configured yet</span><span class="hint">Select number of levels in the control panel</span>'; container.appendChild(empty); return;
-            }
-            const layout = calculateLayout(levels.length);
-            container.innerHTML = ''; container.style.gridTemplateColumns = `repeat(${layout.cols},1fr)`; container.style.gridTemplateRows = `repeat(${layout.rows},1fr)`;
-            const totalSlots = layout.rows * layout.cols;
-            container.style.justifyContent = (totalSlots > levels.length) ? 'center' : 'stretch';
-            container.style.alignContent = 'center';
-
+            if (!levels.length) { container.innerHTML = ''; container.style.gridTemplateColumns = ''; container.style.gridTemplateRows = ''; container.appendChild(Object.assign(document.createElement('div'), { className: 'empty-state', innerHTML: '<span class="icon">🧩</span><span class="message">No levels yet</span>' })); return; }
+            const layout = calculateLayout(levels.length); container.innerHTML = ''; container.style.gridTemplateColumns = `repeat(${layout.cols},1fr)`; container.style.gridTemplateRows = `repeat(${layout.rows},1fr)`;
+            container.style.justifyContent = (layout.rows * layout.cols > levels.length) ? 'center' : 'stretch'; container.style.alignContent = 'center';
             levels.forEach((level, i) => {
                 const card = document.createElement('div'); card.className = 'puzzle-card ' + (level.imageData ? 'has-image' : 'no-image');
                 if (currentProject.thumbnail.showLevelLabels) { const le = document.createElement('div'); le.className = 'card-level-label'; le.textContent = `LEVEL ${i + 1}`; card.appendChild(le); }
-                if (level.imageData && level.shuffleState && level.shuffleState.length > 0) { const c = document.createElement('canvas'); c.width = 200; c.height = 200; card.appendChild(c); requestAnimationFrame(() => renderPuzzleThumbnail(c, level.imageData, level.gridSize, level.shuffleState, colors.puzzleBorder, colors.gridGap)); }
-                else { const ph = document.createElement('div'); ph.className = 'card-placeholder'; ph.innerHTML = `<span class="icon">📷</span><span>Click to upload</span><span style="font-size:0.6rem;">Level ${i + 1}</span>`; card.appendChild(ph); }
-                if (level.imageData) { const sb = document.createElement('button'); sb.className = 'shuffle-btn'; sb.innerHTML = '🔄'; sb.title = 'Reshuffle'; sb.addEventListener('click', e => { e.stopPropagation(); shuffleLevel(level); renderSetupCanvas(); APP_STATE.hasUnsavedChanges = true; }); card.appendChild(sb); }
-                card.addEventListener('click', () => { pendingUploadLevelIndex = i; document.getElementById('hidden-file-input').click(); });
-                container.appendChild(card);
+                if (level.imageData && level.shuffleState?.length) { const c = document.createElement('canvas'); c.width = 200; c.height = 200; card.appendChild(c); requestAnimationFrame(() => renderPuzzleThumbnail(c, level.imageData, level.gridSize, level.shuffleState, colors.puzzleBorder, colors.gridGap)); }
+                else { const ph = document.createElement('div'); ph.className = 'card-placeholder'; ph.innerHTML = '<span class="icon">📷</span><span>Click to upload</span>'; card.appendChild(ph); }
+                if (level.imageData) { const sb = document.createElement('button'); sb.className = 'shuffle-btn'; sb.innerHTML = '🔄'; sb.title = 'Reshuffle'; sb.addEventListener('click', e => { e.stopPropagation(); shuffleLevel(level); renderSetupCanvas(); markDirty(); }); card.appendChild(sb); }
+                card.addEventListener('click', () => { pendingUploadLevelIndex = i; document.getElementById('hidden-file-input').click(); }); container.appendChild(card);
             });
         }
 
         function handleImageUpload(file) {
             if (pendingUploadLevelIndex === null) return; const level = currentProject.levels[pendingUploadLevelIndex]; if (!level) return;
-            const reader = new FileReader(); reader.onload = e => { level.imageData = e.target.result; level.imageFileName = file.name; if (!level.shuffleState || level.shuffleState.length === 0) shuffleLevel(level); renderSetupCanvas(); APP_STATE.hasUnsavedChanges = true; pendingUploadLevelIndex = null; }; reader.readAsDataURL(file);
+            const reader = new FileReader(); reader.onload = e => { level.imageData = e.target.result; level.imageFileName = file.name; if (!level.shuffleState?.length) shuffleLevel(level); renderSetupCanvas(); markDirty(); pendingUploadLevelIndex = null; }; reader.readAsDataURL(file);
+        }
+
+        // === TIMER EXCEPTIONS ===
+        function renderTimerExceptions() {
+            const container = document.getElementById('timer-exceptions-container');
+            const exceptions = Object.entries(currentProject.timerExceptions);
+            container.innerHTML = '';
+            if (exceptions.length === 0) { container.innerHTML = '<div style="font-size:0.68rem;color:var(--panel-secondary);">All levels use default timer. <button class="btn-small btn-secondary" id="btn-add-exception">+ Add Exception</button></div>'; }
+            else {
+                exceptions.forEach(([levelIdx, seconds]) => {
+                    const row = document.createElement('div'); row.className = 'exception-row';
+                    const sel = document.createElement('select');
+                    currentProject.levels.forEach((_, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `Level ${i + 1}`; if (i === parseInt(levelIdx)) o.selected = true; sel.appendChild(o); });
+                    sel.addEventListener('change', e => { delete currentProject.timerExceptions[levelIdx]; currentProject.timerExceptions[e.target.value] = seconds; markDirty(); renderTimerExceptions(); });
+                    const inp = document.createElement('input'); inp.type = 'number'; inp.min = 1; inp.max = 120; inp.value = seconds;
+                    inp.addEventListener('input', e => { currentProject.timerExceptions[levelIdx] = parseInt(e.target.value) || 15; markDirty(); });
+                    const del = document.createElement('button'); del.className = 'btn-small btn-danger'; del.textContent = '×'; del.addEventListener('click', () => { delete currentProject.timerExceptions[levelIdx]; markDirty(); renderTimerExceptions(); });
+                    row.appendChild(sel); row.appendChild(inp); row.appendChild(del); container.appendChild(row);
+                });
+                const addBtn = document.createElement('button'); addBtn.className = 'btn-small btn-secondary'; addBtn.textContent = '+ Add Exception'; addBtn.style.marginTop = '4px';
+                addBtn.addEventListener('click', () => { const avail = currentProject.levels.findIndex((_, i) => !currentProject.timerExceptions[i]); if (avail >= 0) { currentProject.timerExceptions[avail] = currentProject.defaultTimer; markDirty(); renderTimerExceptions(); } else alert('All levels already have exceptions.'); });
+                container.appendChild(addBtn);
+            }
+            // Re-bind add button if in "none" state
+            const addBtn2 = document.getElementById('btn-add-exception');
+            if (addBtn2) addBtn2.addEventListener('click', () => { const avail = currentProject.levels.findIndex((_, i) => !currentProject.timerExceptions[i]); if (avail >= 0) { currentProject.timerExceptions[avail] = currentProject.defaultTimer; markDirty(); renderTimerExceptions(); } });
         }
 
         // === UI ===
@@ -1770,14 +1307,12 @@
             document.getElementById('thumbnail-title-size-value').textContent = currentProject.thumbnail.titleSize;
             document.getElementById('thumbnail-border-value').textContent = currentProject.thumbnail.borderWidth;
             document.getElementById('thumbnail-spacing-value').textContent = currentProject.thumbnail.spacing;
-            updateAllCaptions(); updateCustomColorsUI(currentProject.themePreset); updateStorageMeter(); renderRecentProjects(); renderGridConfigList();
+            updateAllCaptions(); updateCustomColorsUI(currentProject.themePreset); updateStorageMeter(); renderRecentProjects(); renderGridConfigList(); renderTimerExceptions();
         }
 
         function updateAllCaptions() {
-            const c = currentProject.caption || '';
-            document.getElementById('setup-caption').textContent = c; document.getElementById('play-caption').textContent = c; document.getElementById('end-caption').textContent = c;
-            document.getElementById('setup-caption').style.fontSize = currentProject.thumbnail.titleSize + 'px';
-            document.getElementById('end-caption').style.fontSize = currentProject.thumbnail.titleSize + 'px';
+            const c = currentProject.caption || ''; document.getElementById('setup-caption').textContent = c; document.getElementById('play-caption').textContent = c; document.getElementById('end-caption').textContent = c;
+            document.getElementById('setup-caption').style.fontSize = currentProject.thumbnail.titleSize + 'px'; document.getElementById('end-caption').style.fontSize = currentProject.thumbnail.titleSize + 'px';
         }
 
         function updateStorageMeter() {
@@ -1787,42 +1322,51 @@
         }
 
         function renderRecentProjects() {
-            const list = document.getElementById('recent-projects-list'); const projects = StorageManager.getAllProjects();
-            if (projects.length === 0) { list.innerHTML = '<div style="font-size:0.72rem;color:var(--panel-secondary);padding:6px 0;">No saved projects yet.</div>'; return; }
-            list.innerHTML = ''; projects.slice(0, 5).forEach(p => { const d = document.createElement('div'); d.className = 'recent-item'; const date = new Date(p.modifiedAt).toLocaleDateString(); d.innerHTML = `<span class="project-name">${escapeHTML(p.name)}</span><span class="project-meta">${p.levelCount} lvls · ${date}</span>`; d.title = 'Click to load'; d.addEventListener('click', () => loadProjectById(p.id)); list.appendChild(d); });
+            const list = document.getElementById('recent-projects-list'), projects = StorageManager.getAllProjects();
+            if (!projects.length) { list.innerHTML = '<div style="font-size:0.72rem;color:var(--panel-secondary);padding:6px 0;">No saved projects. Save to see here.</div>'; return; }
+            list.innerHTML = ''; projects.slice(0, 5).forEach(p => {
+                const d = document.createElement('div'); d.className = 'recent-item'; const date = new Date(p.modifiedAt).toLocaleDateString();
+                d.innerHTML = `<span class="project-name">${escapeHTML(p.name)}</span><span class="project-meta">${p.levelCount} lvls · ${date}</span>`;
+                const delBtn = document.createElement('button'); delBtn.className = 'delete-btn'; delBtn.textContent = '🗑'; delBtn.title = 'Delete project';
+                delBtn.addEventListener('click', e => { e.stopPropagation(); if (confirm(`Delete "${p.name}"?`)) { StorageManager.deleteProject(p.id); renderRecentProjects(); updateStorageMeter(); } });
+                d.appendChild(delBtn); d.addEventListener('click', () => loadProjectById(p.id)); list.appendChild(d);
+            });
         }
 
         function loadProjectById(id) {
             const p = StorageManager.loadProject(id); if (p) { currentProject = p; applyTheme(currentProject.themePreset); renderControlPanel(); renderSetupCanvas(); APP_STATE.hasUnsavedChanges = false; }
         }
 
+        function markDirty() { APP_STATE.hasUnsavedChanges = true; triggerAutoSave(); }
+        function triggerAutoSave() { clearTimeout(autoSaveTimeout); autoSaveTimeout = setTimeout(() => { if (APP_STATE.hasUnsavedChanges && StorageManager.saveProject(currentProject)) { showSaveToast(); renderRecentProjects(); updateStorageMeter(); } }, 800); }
+
         function showSaveToast() {
-            let t = document.getElementById('save-toast'); if (!t) { t = document.createElement('div'); t.id = 'save-toast'; t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#10B981;color:white;padding:10px 24px;border-radius:20px;font-weight:600;font-size:0.85rem;opacity:0;transition:opacity 0.3s;z-index:1000;pointer-events:none;'; document.body.appendChild(t); }
-            t.textContent = '✓ Project saved'; t.style.opacity = '1'; setTimeout(() => { t.style.opacity = '0'; }, 1500);
+            let t = document.getElementById('save-toast'); if (!t) { t = document.createElement('div'); t.id = 'save-toast'; document.body.appendChild(t); }
+            t.textContent = '✓ Project saved'; t.style.opacity = '1'; setTimeout(() => t.style.opacity = '0', 1500);
         }
 
         // === EVENT HANDLERS ===
         function setupEventListeners() {
-            document.getElementById('input-project-name').addEventListener('input', e => { currentProject.name = e.target.value || 'Untitled Project'; APP_STATE.hasUnsavedChanges = true; });
+            document.getElementById('input-project-name').addEventListener('input', e => { currentProject.name = e.target.value || 'Untitled Project'; markDirty(); });
             document.getElementById('select-level-count').addEventListener('change', e => updateLevelCount(parseInt(e.target.value)));
-            document.getElementById('select-default-timer').addEventListener('change', e => { currentProject.defaultTimer = parseInt(e.target.value); APP_STATE.hasUnsavedChanges = true; });
-            document.getElementById('input-caption').addEventListener('input', e => { currentProject.caption = e.target.value; updateAllCaptions(); APP_STATE.hasUnsavedChanges = true; });
-            document.getElementById('select-freeze-duration').addEventListener('change', e => { currentProject.freezeDuration = parseInt(e.target.value); APP_STATE.hasUnsavedChanges = true; });
-            document.getElementById('select-transition-style').addEventListener('change', e => { currentProject.transitionStyle = e.target.value; APP_STATE.hasUnsavedChanges = true; });
+            document.getElementById('select-default-timer').addEventListener('change', e => { currentProject.defaultTimer = parseInt(e.target.value); markDirty(); });
+            document.getElementById('input-caption').addEventListener('input', e => { currentProject.caption = e.target.value; updateAllCaptions(); markDirty(); });
+            document.getElementById('select-freeze-duration').addEventListener('change', e => { currentProject.freezeDuration = parseInt(e.target.value); markDirty(); });
+            document.getElementById('select-transition-style').addEventListener('change', e => { currentProject.transitionStyle = e.target.value; markDirty(); });
             document.getElementById('select-theme-preset').addEventListener('change', e => { applyTheme(e.target.value); renderSetupCanvas(); });
             const cm = { 'color-background': 'background', 'color-caption': 'captionText', 'color-subject': 'subjectText', 'color-timer': 'timerText', 'color-level-label': 'levelLabelText', 'color-puzzle-border': 'puzzleBorder', 'color-progress': 'progressBar', 'color-progress-bg': 'progressBg', 'color-grid-gap': 'gridGap' };
             Object.entries(cm).forEach(([eid, key]) => { document.getElementById(eid).addEventListener('input', e => { applyCustomColor(key, e.target.value); renderSetupCanvas(); }); });
-            document.getElementById('slider-title-size').addEventListener('input', e => { currentProject.thumbnail.titleSize = parseInt(e.target.value); document.getElementById('thumbnail-title-size-value').textContent = e.target.value; updateAllCaptions(); APP_STATE.hasUnsavedChanges = true; });
-            document.getElementById('slider-border-width').addEventListener('input', e => { currentProject.thumbnail.borderWidth = parseInt(e.target.value); document.getElementById('thumbnail-border-value').textContent = e.target.value; renderSetupCanvas(); APP_STATE.hasUnsavedChanges = true; });
-            document.getElementById('slider-spacing').addEventListener('input', e => { currentProject.thumbnail.spacing = parseInt(e.target.value); document.getElementById('thumbnail-spacing-value').textContent = e.target.value; renderSetupCanvas(); APP_STATE.hasUnsavedChanges = true; });
-            document.getElementById('toggle-show-labels').addEventListener('change', e => { currentProject.thumbnail.showLevelLabels = e.target.checked; renderSetupCanvas(); APP_STATE.hasUnsavedChanges = true; });
+            document.getElementById('slider-title-size').addEventListener('input', e => { currentProject.thumbnail.titleSize = parseInt(e.target.value); document.getElementById('thumbnail-title-size-value').textContent = e.target.value; updateAllCaptions(); markDirty(); });
+            document.getElementById('slider-border-width').addEventListener('input', e => { currentProject.thumbnail.borderWidth = parseInt(e.target.value); document.getElementById('thumbnail-border-value').textContent = e.target.value; renderSetupCanvas(); markDirty(); });
+            document.getElementById('slider-spacing').addEventListener('input', e => { currentProject.thumbnail.spacing = parseInt(e.target.value); document.getElementById('thumbnail-spacing-value').textContent = e.target.value; renderSetupCanvas(); markDirty(); });
+            document.getElementById('toggle-show-labels').addEventListener('change', e => { currentProject.thumbnail.showLevelLabels = e.target.checked; renderSetupCanvas(); markDirty(); });
             document.getElementById('btn-play').addEventListener('click', startPlaySequence);
             document.getElementById('btn-save').addEventListener('click', () => { if (StorageManager.saveProject(currentProject)) { showSaveToast(); renderRecentProjects(); updateStorageMeter(); } else alert('Save failed. Storage may be full.'); });
-            document.getElementById('btn-new-project').addEventListener('click', () => { if (APP_STATE.hasUnsavedChanges && !confirm('Unsaved changes. Continue?')) return; currentProject = createDefaultProject(); applyTheme(currentProject.themePreset); renderControlPanel(); renderSetupCanvas(); APP_STATE.hasUnsavedChanges = false; document.getElementById('app-container').className = 'showing-setup'; APP_STATE.currentPhase = 'setup'; });
+            document.getElementById('btn-new-project').addEventListener('click', () => { if (APP_STATE.hasUnsavedChanges && !confirm('Unsaved changes. Continue?')) return; currentProject = createDefaultProject(); for (let i = 0; i < 10; i++)currentProject.levels.push(createDefaultLevel(i)); applyTheme(currentProject.themePreset); renderControlPanel(); renderSetupCanvas(); APP_STATE.hasUnsavedChanges = false; document.getElementById('app-container').className = 'showing-setup'; APP_STATE.currentPhase = 'setup'; });
             document.getElementById('btn-pause').addEventListener('click', pausePlay);
             document.getElementById('btn-skip').addEventListener('click', skipCurrentLevel);
             document.getElementById('btn-stop').addEventListener('click', stopPlaySequence);
-            document.getElementById('hidden-file-input').addEventListener('change', e => { if (e.target.files && e.target.files[0]) { handleImageUpload(e.target.files[0]); e.target.value = ''; } });
+            document.getElementById('hidden-file-input').addEventListener('change', e => { if (e.target.files?.[0]) { handleImageUpload(e.target.files[0]); e.target.value = ''; } });
             document.addEventListener('keydown', e => {
                 if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
                 if (APP_STATE.currentPhase === 'setup') { if (e.key === 'Enter') { e.preventDefault(); startPlaySequence(); } if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); document.getElementById('btn-save').click(); } }
@@ -1834,9 +1378,9 @@
         function initialize() {
             const aid = localStorage.getItem(STORAGE_ACTIVE_KEY);
             if (aid) { const p = StorageManager.loadProject(aid); if (p) currentProject = p; }
-            if (currentProject.levels.length === 0) { for (let i = 0; i < 10; i++)currentProject.levels.push(createDefaultLevel(i)); }
+            if (!currentProject.levels.length) { for (let i = 0; i < 10; i++)currentProject.levels.push(createDefaultLevel(i)); }
             applyTheme(currentProject.themePreset); renderControlPanel(); renderSetupCanvas(); setupEventListeners(); updateStorageMeter();
-            console.log('Reveal Studio — Session 3: Play Phase Engine ready');
+            console.log('Reveal Studio — Session 4: Project Management ready');
         }
         initialize();
     </script>
