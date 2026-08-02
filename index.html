@@ -8,8 +8,7 @@
     <style>
         /* ============================================================
        REVEAL STUDIO — LONG FORM GENERATOR
-       SESSION 4: END SCREEN + PROJECT MANAGEMENT
-       CSS DESIGN SYSTEM
+       SESSION 5: FINAL POLISH & PRODUCTION RELEASE
        ============================================================ */
 
         *,
@@ -54,6 +53,7 @@
             background: #0A0A0F;
             color: var(--panel-text);
             -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
 
         body {
@@ -207,6 +207,12 @@
             align-items: center;
             gap: 6px;
             padding: 4px 0;
+            transition: background 0.15s;
+            border-radius: 6px;
+        }
+
+        .grid-config-row:hover {
+            background: rgba(255, 255, 255, 0.02);
         }
 
         .grid-config-row .level-num {
@@ -238,9 +244,9 @@
             border-radius: 10px;
             border: none;
             cursor: pointer;
-            transition: all var(--transition-speed);
+            transition: all 0.2s ease;
             letter-spacing: 0.2px;
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 5px;
@@ -250,11 +256,17 @@
             transform: scale(0.97);
         }
 
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
         .btn-primary {
             background: linear-gradient(135deg, #3B82F6, #6366F1);
             color: #FFFFFF;
             font-weight: 700;
-            padding: 11px 22px;
+            padding: 12px 24px;
             border-radius: 12px;
             font-size: 0.9rem;
             animation: subtle-pulse 3s ease-in-out infinite;
@@ -262,7 +274,8 @@
 
         .btn-primary:hover {
             filter: brightness(1.12);
-            box-shadow: 0 4px 18px rgba(59, 130, 246, 0.35);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
         }
 
         @keyframes subtle-pulse {
@@ -273,7 +286,7 @@
             }
 
             50% {
-                box-shadow: 0 0 0 12px rgba(59, 130, 246, 0);
+                box-shadow: 0 0 0 14px rgba(59, 130, 246, 0);
             }
         }
 
@@ -285,16 +298,18 @@
 
         .btn-secondary:hover {
             background: var(--border-color);
+            border-color: var(--accent);
         }
 
         .btn-danger {
-            background: rgba(239, 68, 68, 0.15);
+            background: rgba(239, 68, 68, 0.12);
             color: #EF4444;
-            border: 1px solid rgba(239, 68, 68, 0.3);
+            border: 1px solid rgba(239, 68, 68, 0.25);
         }
 
         .btn-danger:hover {
-            background: rgba(239, 68, 68, 0.25);
+            background: rgba(239, 68, 68, 0.22);
+            border-color: #EF4444;
         }
 
         .btn-small {
@@ -409,6 +424,7 @@
             line-height: 1.15;
             width: 90%;
             flex-shrink: 0;
+            transition: font-size 0.25s ease;
         }
 
         #puzzle-cards-container {
@@ -422,10 +438,10 @@
 
         .puzzle-card {
             position: relative;
-            border-radius: 8px;
+            border-radius: 10px;
             overflow: hidden;
             cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
             border: var(--thumbnail-border, 3px) solid var(--puzzle-border);
             background: rgba(255, 255, 255, 0.02);
             aspect-ratio: 1;
@@ -436,8 +452,8 @@
         }
 
         .puzzle-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
             border-color: var(--accent);
         }
 
@@ -453,6 +469,7 @@
             width: 100%;
             height: 100%;
             display: block;
+            border-radius: 6px;
         }
 
         .puzzle-card .card-placeholder {
@@ -460,45 +477,51 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 6px;
             color: var(--level-label);
             font-size: 0.7rem;
             text-align: center;
-            padding: 8px;
+            padding: 10px;
+        }
+
+        .puzzle-card .card-placeholder .icon {
+            font-size: 1.8rem;
+            opacity: 0.6;
         }
 
         .puzzle-card .card-level-label {
             position: absolute;
-            top: 4px;
+            top: 5px;
             left: 6px;
             font-size: 0.6rem;
             font-weight: 700;
-            color: var(--level-label);
-            background: rgba(0, 0, 0, 0.5);
-            padding: 2px 6px;
+            color: #FFF;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 2px 7px;
             border-radius: 4px;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.5px;
             pointer-events: none;
+            z-index: 2;
         }
 
         .puzzle-card .shuffle-btn {
             position: absolute;
             bottom: 6px;
             right: 6px;
-            width: 28px;
-            height: 28px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
-            background: rgba(0, 0, 0, 0.65);
+            background: rgba(0, 0, 0, 0.7);
             color: #FFF;
             border: 1px solid rgba(255, 255, 255, 0.3);
             cursor: pointer;
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             display: flex;
             align-items: center;
             justify-content: center;
             opacity: 0;
-            transition: opacity 0.2s, transform 0.2s;
-            backdrop-filter: blur(4px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            backdrop-filter: blur(6px);
             z-index: 5;
         }
 
@@ -507,8 +530,13 @@
         }
 
         .puzzle-card .shuffle-btn:hover {
-            transform: scale(1.1);
-            background: rgba(0, 0, 0, 0.85);
+            transform: scale(1.15);
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .puzzle-card.no-image .shuffle-btn {
+            display: none;
         }
 
         .empty-state {
@@ -516,27 +544,33 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 12px;
+            gap: 14px;
             color: var(--panel-secondary);
             text-align: center;
             height: 100%;
-            opacity: 0.7;
+            opacity: 0.65;
         }
 
         .empty-state .icon {
-            font-size: 3rem;
+            font-size: 3.5rem;
         }
 
         .empty-state .message {
-            font-size: 0.9rem;
+            font-size: 1rem;
             font-weight: 500;
         }
 
+        .empty-state .hint {
+            font-size: 0.75rem;
+            color: var(--level-label);
+        }
+
         #play-level-label {
-            font-size: 1.4rem;
+            font-size: 1.5rem;
             font-weight: 700;
             color: var(--level-label);
-            letter-spacing: 1px;
+            letter-spacing: 1.5px;
+            transition: opacity 0.3s ease;
         }
 
         #play-puzzle-container {
@@ -547,11 +581,11 @@
             border-radius: 10px;
             overflow: hidden;
             background: var(--grid-gap);
-            transition: box-shadow 0.5s;
+            transition: box-shadow 0.6s ease;
         }
 
         #play-puzzle-container.glow {
-            box-shadow: 0 0 30px var(--progress), 0 0 60px rgba(59, 130, 246, 0.4);
+            box-shadow: 0 0 35px var(--progress), 0 0 70px rgba(59, 130, 246, 0.5);
         }
 
         .play-tile {
@@ -561,10 +595,10 @@
 
         #play-timer {
             font-family: var(--font-mono);
-            font-size: 2.8rem;
+            font-size: 3rem;
             font-weight: 700;
             color: var(--timer);
-            letter-spacing: 1px;
+            letter-spacing: 2px;
             font-variant-numeric: tabular-nums;
         }
 
@@ -585,13 +619,13 @@
         }
 
         #play-subject-reveal {
-            font-size: 1.6rem;
+            font-size: 1.7rem;
             font-weight: 700;
             color: var(--subject);
             opacity: 0;
-            transform: translateY(12px);
-            transition: opacity 0.5s, transform 0.5s;
-            min-height: 2rem;
+            transform: translateY(14px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            min-height: 2.2rem;
         }
 
         #play-subject-reveal.visible {
@@ -601,24 +635,30 @@
 
         #play-controls {
             display: flex;
-            gap: 10px;
+            gap: 12px;
+        }
+
+        #play-controls button {
+            padding: 10px 20px;
+            font-size: 0.85rem;
+            border-radius: 12px;
         }
 
         #pause-overlay {
             position: absolute;
             inset: 0;
-            background: rgba(0, 0, 0, 0.55);
-            backdrop-filter: blur(6px);
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2.5rem;
+            font-size: 3rem;
             font-weight: 800;
-            letter-spacing: 6px;
+            letter-spacing: 8px;
             color: #FFF;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.3s;
+            transition: opacity 0.3s ease;
             z-index: 10;
             border-radius: var(--canvas-radius);
         }
@@ -638,7 +678,7 @@
 
         .end-card {
             position: relative;
-            border-radius: 8px;
+            border-radius: 10px;
             overflow: hidden;
             border: var(--thumbnail-border, 3px) solid var(--puzzle-border);
             aspect-ratio: 1;
@@ -646,6 +686,11 @@
             flex-direction: column;
             align-items: center;
             justify-content: flex-end;
+            transition: transform 0.2s;
+        }
+
+        .end-card:hover {
+            transform: scale(1.03);
         }
 
         .end-card canvas {
@@ -653,20 +698,22 @@
             inset: 0;
             width: 100%;
             height: 100%;
+            border-radius: 6px;
         }
 
         .end-card .end-subject {
             position: relative;
             z-index: 2;
-            font-size: 0.7rem;
+            font-size: 0.72rem;
             font-weight: 700;
             color: var(--subject);
-            background: rgba(0, 0, 0, 0.6);
-            padding: 3px 8px;
-            border-radius: 4px;
-            margin-bottom: 4px;
+            background: rgba(0, 0, 0, 0.65);
+            padding: 4px 10px;
+            border-radius: 5px;
+            margin-bottom: 6px;
             text-align: center;
-            width: 90%;
+            width: 88%;
+            backdrop-filter: blur(3px);
         }
 
         #custom-colors-section {
@@ -685,6 +732,13 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
+            padding: 2px 4px;
+            border-radius: 6px;
+            transition: background 0.15s;
+        }
+
+        .color-picker-row:hover {
+            background: rgba(255, 255, 255, 0.02);
         }
 
         .color-picker-row label {
@@ -694,16 +748,20 @@
         }
 
         .color-picker-row input[type="color"] {
-            width: 36px;
-            height: 28px;
+            width: 38px;
+            height: 30px;
             border: 1px solid var(--input-border);
             border-radius: 6px;
             cursor: pointer;
             background: var(--input-bg);
             padding: 2px;
+            transition: border-color 0.15s;
         }
 
-        /* Timer exceptions */
+        .color-picker-row input[type="color"]:hover {
+            border-color: var(--accent);
+        }
+
         #timer-exceptions-container {
             display: flex;
             flex-direction: column;
@@ -715,10 +773,17 @@
             align-items: center;
             gap: 6px;
             font-size: 0.75rem;
+            padding: 2px 4px;
+            border-radius: 6px;
+            transition: background 0.15s;
+        }
+
+        .exception-row:hover {
+            background: rgba(255, 255, 255, 0.02);
         }
 
         .exception-row select {
-            width: 80px;
+            width: 85px;
             font-size: 0.72rem;
             padding: 4px 20px 4px 6px;
         }
@@ -741,18 +806,17 @@
         }
 
         #storage-meter .meter-bar {
-            height: 4px;
+            height: 5px;
             background: var(--progress-bg);
             border-radius: 6px;
             overflow: hidden;
-            margin-top: 2px;
+            margin-top: 3px;
         }
 
         #storage-meter .meter-fill {
             height: 100%;
-            background: #10B981;
             border-radius: 6px;
-            transition: width 0.4s, background 0.4s;
+            transition: width 0.4s ease, background 0.4s ease;
         }
 
         #storage-meter .meter-fill.warning {
@@ -763,11 +827,15 @@
             background: #EF4444;
         }
 
+        #storage-meter .meter-fill.normal {
+            background: #10B981;
+        }
+
         #recent-projects-list {
             display: flex;
             flex-direction: column;
-            gap: 4px;
-            max-height: 130px;
+            gap: 5px;
+            max-height: 140px;
             overflow-y: auto;
         }
 
@@ -776,13 +844,13 @@
         }
 
         .recent-item {
-            padding: 7px 10px;
+            padding: 8px 10px;
             background: var(--input-bg);
             border-radius: 8px;
             cursor: pointer;
             font-size: 0.78rem;
             border: 1px solid transparent;
-            transition: border-color var(--transition-speed);
+            transition: all 0.2s;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -790,15 +858,23 @@
 
         .recent-item:hover {
             border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .recent-item.active {
+            border-color: var(--accent);
+            background: rgba(59, 130, 246, 0.08);
         }
 
         .recent-item .project-name {
             font-weight: 600;
+            flex: 1;
         }
 
         .recent-item .project-meta {
             font-size: 0.65rem;
             color: var(--panel-secondary);
+            margin: 0 8px;
         }
 
         .recent-item .delete-btn {
@@ -806,50 +882,93 @@
             border: none;
             color: #EF4444;
             cursor: pointer;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             padding: 2px 6px;
-            opacity: 0.5;
+            opacity: 0.4;
             transition: opacity 0.2s;
+            border-radius: 4px;
         }
 
         .recent-item:hover .delete-btn {
             opacity: 1;
         }
 
-        /* Save toast */
+        .recent-item .delete-btn:hover {
+            background: rgba(239, 68, 68, 0.15);
+        }
+
         #save-toast {
             position: fixed;
-            bottom: 24px;
+            bottom: 28px;
             left: 50%;
             transform: translateX(-50%);
             background: #10B981;
             color: #FFF;
-            padding: 10px 24px;
-            border-radius: 20px;
+            padding: 12px 28px;
+            border-radius: 24px;
             font-weight: 600;
             font-size: 0.85rem;
             opacity: 0;
-            transition: opacity 0.3s;
+            transition: opacity 0.3s ease;
             z-index: 1000;
             pointer-events: none;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
         }
 
-        @media (max-width:1024px) {
+        #validation-errors {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 10px;
+            padding: 10px 12px;
+            display: none;
+        }
+
+        #validation-errors.visible {
+            display: block;
+        }
+
+        #validation-errors .error-title {
+            font-weight: 700;
+            color: #EF4444;
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+        }
+
+        #validation-errors .error-list {
+            font-size: 0.72rem;
+            color: #FCA5A5;
+            list-style: none;
+            padding: 0;
+        }
+
+        #validation-errors .error-list li {
+            padding: 1px 0;
+        }
+
+        @media (max-width: 1100px) {
             :root {
-                --panel-width: 320px;
+                --panel-width: 340px;
             }
 
             #control-panel {
-                min-width: 300px;
-                padding: 14px 12px;
+                min-width: 310px;
+                padding: 16px 14px;
                 gap: 10px;
+            }
+
+            #play-timer {
+                font-size: 2.4rem;
+            }
+
+            #play-puzzle-container {
+                width: 70%;
             }
         }
 
-        @media (max-width:800px) {
+        @media (max-width: 900px) {
             body {
                 overflow-y: auto;
-                padding: 8px;
+                padding: 10px;
                 align-items: flex-start;
             }
 
@@ -863,7 +982,8 @@
             #control-panel {
                 width: 100%;
                 min-width: unset;
-                max-height: 45vh;
+                max-height: 40vh;
+                border-radius: 14px;
             }
 
             #canvas-wrapper {
@@ -879,25 +999,70 @@
                 left: auto;
                 transform: none;
                 width: 100%;
+                border-radius: 14px;
+            }
+
+            #play-timer {
+                font-size: 2rem;
+            }
+
+            #play-subject-reveal {
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (max-width: 500px) {
+            #control-panel {
+                padding: 10px 8px;
+                gap: 8px;
+                border-radius: 10px;
+            }
+
+            .btn-primary {
+                padding: 10px 16px;
+                font-size: 0.8rem;
+            }
+
+            #play-puzzle-container {
+                width: 80%;
             }
         }
 
         .hidden {
             display: none !important;
         }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            border: 0;
+        }
     </style>
 </head>
 
 <body>
     <div id="app-container" class="showing-setup">
+        <!-- CONTROL PANEL -->
         <div id="control-panel">
             <div class="panel-header">
-                <h2>🎬 Reveal Studio</h2><span class="version">Long Form v1.0</span>
+                <h2>🎬 Reveal Studio</h2><span class="version">v1.0 · Production</span>
             </div>
+
+            <!-- Validation errors -->
+            <div id="validation-errors">
+                <div class="error-title">⚠ Cannot Play</div>
+                <ul class="error-list" id="validation-error-list"></ul>
+            </div>
+
             <div class="form-group"><label>📁 Project Name</label><input type="text" id="input-project-name"
-                    value="Untitled Project"></div>
+                    value="Untitled Project" placeholder="My Challenge Video"></div>
             <div class="form-group"><label>🎯 Number of Levels</label><select id="select-level-count">
-                    <option value="2">2</option>
+                    <option value="2">2 Levels</option>
                     <option value="3">3</option>
                     <option value="4">4</option>
                     <option value="5">5</option>
@@ -913,11 +1078,13 @@
                     <option value="24">24</option>
                     <option value="30">30</option>
                 </select></div>
+
             <div class="section-label">🔲 Grid Configuration</div>
             <div id="grid-config-list"></div>
+
             <div class="section-label">⏱ Timer Configuration</div>
-            <div class="form-group"><label>Default Timer (seconds)</label><select id="select-default-timer">
-                    <option value="3">3s</option>
+            <div class="form-group"><label>Default Timer</label><select id="select-default-timer">
+                    <option value="3">3 seconds</option>
                     <option value="5">5s</option>
                     <option value="8">8s</option>
                     <option value="10">10s</option>
@@ -927,11 +1094,15 @@
                     <option value="30">30s</option>
                     <option value="45">45s</option>
                     <option value="60">60s</option>
+                    <option value="90">90s</option>
+                    <option value="120">120s</option>
                 </select></div>
             <div id="timer-exceptions-container"></div>
+
             <div class="form-group"><label>📝 Caption</label><input type="text" id="input-caption"
-                    value="Can You Beat 15 Seconds?"></div>
-            <div class="section-label">🎞 Transition Settings</div>
+                    value="Can You Beat 15 Seconds?" placeholder="Enter caption..."></div>
+
+            <div class="section-label">🎞 Transition</div>
             <div class="row">
                 <div class="form-group"><label>Freeze</label><select id="select-freeze-duration">
                         <option value="1">1s</option>
@@ -947,6 +1118,7 @@
                         <option value="zoom">Zoom</option>
                     </select></div>
             </div>
+
             <div class="section-label">🎨 Theme</div>
             <div class="form-group"><label>Preset</label><select id="select-theme-preset">
                     <option value="dark" selected>Dark</option>
@@ -959,76 +1131,92 @@
             <div id="custom-colors-section">
                 <div class="color-picker-row"><label>Background</label><input type="color" id="color-background"
                         value="#0B1120"></div>
-                <div class="color-picker-row"><label>Caption</label><input type="color" id="color-caption"
+                <div class="color-picker-row"><label>Caption Text</label><input type="color" id="color-caption"
                         value="#FFFFFF"></div>
-                <div class="color-picker-row"><label>Subject</label><input type="color" id="color-subject"
+                <div class="color-picker-row"><label>Subject Text</label><input type="color" id="color-subject"
                         value="#F1F5F9"></div>
-                <div class="color-picker-row"><label>Timer</label><input type="color" id="color-timer" value="#38BDF8">
-                </div>
+                <div class="color-picker-row"><label>Timer Text</label><input type="color" id="color-timer"
+                        value="#38BDF8"></div>
                 <div class="color-picker-row"><label>Level Label</label><input type="color" id="color-level-label"
                         value="#94A3B8"></div>
-                <div class="color-picker-row"><label>Border</label><input type="color" id="color-puzzle-border"
+                <div class="color-picker-row"><label>Puzzle Border</label><input type="color" id="color-puzzle-border"
                         value="#1E293B"></div>
-                <div class="color-picker-row"><label>Progress</label><input type="color" id="color-progress"
+                <div class="color-picker-row"><label>Progress Bar</label><input type="color" id="color-progress"
                         value="#3B82F6"></div>
                 <div class="color-picker-row"><label>Progress Bg</label><input type="color" id="color-progress-bg"
                         value="#334155"></div>
                 <div class="color-picker-row"><label>Grid Gap</label><input type="color" id="color-grid-gap"
                         value="#0F172A"></div>
             </div>
-            <div class="section-label">🖼 Thumbnail Settings</div>
-            <div class="form-group"><label>Title: <span id="thumbnail-title-size-value">36</span>px</label><input
+
+            <div class="section-label">🖼 Thumbnail</div>
+            <div class="form-group"><label>Title Size: <span id="thumbnail-title-size-value">36</span>px</label><input
                     type="range" id="slider-title-size" min="24" max="64" value="36" step="2"></div>
             <div class="form-group"><label>Border: <span id="thumbnail-border-value">3</span>px</label><input
                     type="range" id="slider-border-width" min="0" max="10" value="3" step="1"></div>
             <div class="form-group"><label>Spacing: <span id="thumbnail-spacing-value">14</span>px</label><input
                     type="range" id="slider-spacing" min="8" max="24" value="14" step="1"></div>
-            <div class="form-group" style="flex-direction:row;align-items:center;gap:8px;"><label>Show
-                    Labels</label><input type="checkbox" id="toggle-show-labels" checked></div>
+            <div class="form-group" style="flex-direction:row;align-items:center;gap:10px;"><label
+                    style="margin:0;">Show Level Labels</label><input type="checkbox" id="toggle-show-labels" checked>
+            </div>
+
             <div class="action-row"><button class="btn-primary" id="btn-play">▶ PLAY</button><button
                     class="btn-secondary" id="btn-save">💾 Save</button><button class="btn-secondary"
                     id="btn-new-project">📄 New</button></div>
+
             <div class="section-label">📂 Recent Projects</div>
             <div id="recent-projects-list"></div>
+
             <div id="storage-meter">
                 <div class="meter-label"><span>Storage</span><span id="storage-usage-text">0 MB / 5 MB</span></div>
                 <div class="meter-bar">
-                    <div class="meter-fill" id="storage-meter-fill" style="width:0%"></div>
+                    <div class="meter-fill normal" id="storage-meter-fill" style="width:0%"></div>
                 </div>
             </div>
-            <div style="font-size:0.6rem;color:var(--panel-secondary);text-align:center;">␣ Pause | → Skip | Esc Stop |
-                Ctrl+S Save</div>
+            <div style="font-size:0.6rem;color:var(--panel-secondary);text-align:center;padding-top:2px;">␣ Pause · →
+                Skip · Esc Stop · Ctrl+S Save · Enter Play</div>
         </div>
+
+        <!-- CANVAS WRAPPER -->
         <div id="canvas-wrapper">
             <div id="setup-canvas" class="canvas-base">
                 <div class="caption-overlay" id="setup-caption" style="font-size:36px;">Can You Beat 15 Seconds?</div>
-                <div id="puzzle-cards-container" style="--spacing:14px;"></div>
+                <div id="puzzle-cards-container" style="--spacing:14px;">
+                    <div class="empty-state"><span class="icon">🧩</span><span class="message">No levels configured
+                            yet</span><span class="hint">Select number of levels above to begin</span></div>
+                </div>
             </div>
+
             <div id="play-canvas" class="canvas-base">
-                <div class="caption-overlay" id="play-caption" style="font-size:24px;"></div>
-                <div id="play-level-label"></div>
+                <div class="caption-overlay" id="play-caption" style="font-size:24px;">Can You Beat 15 Seconds?</div>
+                <div id="play-level-label">LEVEL 1 / 10</div>
                 <div id="play-puzzle-container"></div>
                 <div id="play-timer">00:00.000</div>
                 <div id="play-progress-bar">
                     <div id="play-progress-fill"></div>
                 </div>
                 <div id="play-subject-reveal"></div>
-                <div id="play-controls"><button class="btn-secondary" id="btn-pause">⏸ Pause</button><button
-                        class="btn-secondary" id="btn-skip">⏭ Skip</button><button class="btn-danger" id="btn-stop">⏹
-                        Stop</button></div>
+                <div id="play-controls">
+                    <button class="btn-secondary" id="btn-pause">⏸ Pause</button>
+                    <button class="btn-secondary" id="btn-skip">⏭ Skip</button>
+                    <button class="btn-danger" id="btn-stop">⏹ Stop</button>
+                </div>
                 <div id="pause-overlay">PAUSED</div>
             </div>
+
             <div id="end-canvas" class="canvas-base">
-                <div class="caption-overlay" id="end-caption" style="font-size:36px;"></div>
+                <div class="caption-overlay" id="end-caption" style="font-size:36px;">Can You Beat 15 Seconds?</div>
                 <div id="end-grid-container" style="--spacing:14px;"></div>
             </div>
         </div>
     </div>
+
     <input type="file" id="hidden-file-input" accept="image/*" style="display:none;">
 
     <script>
         // ============================================================
-        // REVEAL STUDIO — SESSION 4: END SCREEN + PROJECT MANAGEMENT
+        // REVEAL STUDIO — SESSION 5: FINAL PRODUCTION RELEASE
+        // Complete single-file application. Zero dependencies.
         // ============================================================
 
         const THEME_PRESETS = {
@@ -1038,12 +1226,15 @@
             ocean: { background: '#0C4A6E', captionText: '#E0F2FE', subjectText: '#BAE6FD', timerText: '#38BDF8', levelLabelText: '#7DD3FC', puzzleBorder: '#0369A1', progressBar: '#06B6D4', progressBg: '#075985', gridGap: '#082F49' },
             sunset: { background: '#1A0A0A', captionText: '#FED7AA', subjectText: '#FB923C', timerText: '#F97316', levelLabelText: '#FDBA74', puzzleBorder: '#9A3412', progressBar: '#EA580C', progressBg: '#431407', gridGap: '#2D0A00' },
         };
+
         const STORAGE_KEY_PREFIX = 'rs_lf_project_', STORAGE_INDEX_KEY = 'rs_lf_project_index', STORAGE_ACTIVE_KEY = 'rs_lf_active_project_id', MAX_STORAGE_MB = 5;
 
+        // ── UTILITIES ──
         function generateUUID() { if (crypto?.randomUUID) return crypto.randomUUID(); return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : r & 0x3 | 0x8).toString(16); }); }
         function formatTime(ms) { const ts = ms / 1000, m = Math.floor(ts / 60), s = Math.floor(ts % 60), ms2 = Math.floor((ts % 1) * 1000); return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(ms2).padStart(3, '0')}`; }
         function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
         function escapeHTML(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+        function debounce(fn, delay) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), delay); }; }
 
         function createDefaultProject() {
             return { id: generateUUID(), name: 'Untitled Project', createdAt: Date.now(), modifiedAt: Date.now(), caption: 'Can You Beat 15 Seconds?', defaultTimer: 15, timerExceptions: {}, freezeDuration: 2, transitionStyle: 'fade', themePreset: 'dark', colors: { ...THEME_PRESETS.dark }, thumbnail: { titleSize: 36, borderWidth: 3, spacing: 14, showLevelLabels: true }, levels: [] };
@@ -1058,12 +1249,14 @@
             timerAnimationId: null, reconstructionController: null, currentTiles: [], hasUnsavedChanges: false, isPlaying: false,
         };
 
-        // === STORAGE MANAGER ===
+        // ── STORAGE MANAGER ──
         const StorageManager = {
             saveProject(project) {
                 try {
                     project.modifiedAt = Date.now();
                     const copy = JSON.parse(JSON.stringify(project));
+                    // Compress large images before save
+                    copy.levels.forEach(l => { if (l.imageData && l.imageData.length > 250000) l.imageData = compressImageSync(l.imageData); });
                     localStorage.setItem(STORAGE_KEY_PREFIX + project.id, JSON.stringify(copy));
                     const index = StorageManager.getProjectIndex();
                     const ex = index.findIndex(p => p.id === project.id);
@@ -1073,7 +1266,12 @@
                     localStorage.setItem(STORAGE_ACTIVE_KEY, project.id);
                     APP_STATE.hasUnsavedChanges = false;
                     return true;
-                } catch (e) { console.error('Save failed:', e); return false; }
+                } catch (e) {
+                    if (e.name === 'QuotaExceededError') {
+                        alert('Storage is full! Please delete old projects from the Recent Projects list to free space.');
+                    }
+                    console.error('Save failed:', e); return false;
+                }
             },
             loadProject(id) {
                 try { const r = localStorage.getItem(STORAGE_KEY_PREFIX + id); if (!r) return null; const p = JSON.parse(r); localStorage.setItem(STORAGE_ACTIVE_KEY, id); return p; } catch (e) { return null; }
@@ -1093,39 +1291,61 @@
             clearAll() { const kk = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('rs_lf_')) kk.push(k); } kk.forEach(k => localStorage.removeItem(k)); },
         };
 
-        // === THEME ===
+        // Simple canvas-based image compression for storage
+        function compressImageSync(dataUrl) {
+            try {
+                const canvas = document.createElement('canvas'), img = new Image(); img.src = dataUrl;
+                canvas.width = Math.min(img.width || 400, 400); canvas.height = Math.min(img.height || 400, 400);
+                const ctx = canvas.getContext('2d'); ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                return canvas.toDataURL('image/jpeg', 0.65);
+            } catch (e) { return dataUrl; }
+        }
+
+        // ── THEME ENGINE ──
         function getCurrentColors() { return currentProject.themePreset === 'custom' ? { ...currentProject.colors } : { ...THEME_PRESETS[currentProject.themePreset] }; }
         function applyThemeToCanvas(el, c) { if (!el) return; el.style.setProperty('--bg', c.background); el.style.setProperty('--caption', c.captionText); el.style.setProperty('--subject', c.subjectText); el.style.setProperty('--timer', c.timerText); el.style.setProperty('--level-label', c.levelLabelText); el.style.setProperty('--puzzle-border', c.puzzleBorder); el.style.setProperty('--progress', c.progressBar); el.style.setProperty('--progress-bg', c.progressBg); el.style.setProperty('--grid-gap', c.gridGap); el.style.background = c.background; }
         function applyThemeToAllCanvases(c) { ['setup-canvas', 'play-canvas', 'end-canvas'].forEach(id => applyThemeToCanvas(document.getElementById(id), c)); }
         function applyTheme(preset) { currentProject.themePreset = preset; if (preset === 'custom') { if (!currentProject.colors || Object.keys(currentProject.colors).length === 0) currentProject.colors = { ...THEME_PRESETS.dark }; } else currentProject.colors = { ...THEME_PRESETS[preset] }; applyThemeToAllCanvases(getCurrentColors()); updateCustomColorsUI(preset); markDirty(); }
         function applyCustomColor(key, val) { if (currentProject.themePreset !== 'custom') { currentProject.themePreset = 'custom'; document.getElementById('select-theme-preset').value = 'custom'; } currentProject.colors[key] = val; applyThemeToAllCanvases(getCurrentColors()); markDirty(); }
-        function updateCustomColorsUI(preset) { const s = document.getElementById('custom-colors-section'); s.classList.toggle('visible', preset === 'custom'); const c = getCurrentColors(); document.getElementById('color-background').value = c.background; document.getElementById('color-caption').value = c.captionText; document.getElementById('color-subject').value = c.subjectText; document.getElementById('color-timer').value = c.timerText; document.getElementById('color-level-label').value = c.levelLabelText; document.getElementById('color-puzzle-border').value = c.puzzleBorder; document.getElementById('color-progress').value = c.progressBar; document.getElementById('color-progress-bg').value = c.progressBg; document.getElementById('color-grid-gap').value = c.gridGap; }
+        function updateCustomColorsUI(preset) { const s = document.getElementById('custom-colors-section'); s.classList.toggle('visible', preset === 'custom'); const c = getCurrentColors(); const ids = ['color-background', 'color-caption', 'color-subject', 'color-timer', 'color-level-label', 'color-puzzle-border', 'color-progress', 'color-progress-bg', 'color-grid-gap']; const keys = ['background', 'captionText', 'subjectText', 'timerText', 'levelLabelText', 'puzzleBorder', 'progressBar', 'progressBg', 'gridGap']; ids.forEach((id, i) => { document.getElementById(id).value = c[keys[i]]; }); }
 
-        // === LAYOUT ===
+        // ── LAYOUT ENGINE ──
         function calculateLayout(n) { if (n <= 3) return { rows: 1, cols: n }; if (n === 4) return { rows: 2, cols: 2 }; if (n === 5) return { rows: 1, cols: 5 }; if (n === 6) return { rows: 2, cols: 3 }; if (n <= 8) return { rows: 2, cols: Math.ceil(n / 2) }; if (n === 9) return { rows: 3, cols: 3 }; if (n <= 12) return { rows: 3, cols: Math.ceil(n / 3) }; if (n <= 15) return { rows: 3, cols: 5 }; if (n <= 20) return { rows: 4, cols: 5 }; if (n <= 24) return { rows: 4, cols: 6 }; return { rows: 5, cols: 6 }; }
 
-        // === PUZZLE ===
+        // ── PUZZLE ENGINE ──
         function createDerangement(n) { if (n <= 1) return [0]; const a = Array.from({ length: n }, (_, i) => i); for (let att = 0; att < 100; att++) { for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } let fp = false; for (let i = 0; i < n; i++)if (a[i] === i) { fp = true; break; } if (!fp) return a; } for (let i = 0; i < n - 1; i += 2) [a[i], a[i + 1]] = [a[i + 1], a[i]]; if (n % 2 && n >= 3) [a[n - 1], a[0]] = [a[0], a[n - 1]]; return a; }
         function shuffleLevel(lvl) { const t = lvl.gridSize * lvl.gridSize; lvl.shuffleState = createDerangement(t); return lvl.shuffleState; }
-        function renderPuzzleThumbnail(canvas, imgData, gridSize, shuffle, borderCol, gapCol) { const ctx = canvas.getContext('2d'), img = new Image(); img.onload = () => { const s = Math.min(canvas.width, canvas.height); canvas.width = s; canvas.height = s; const ts = s / gridSize; ctx.clearRect(0, 0, s, s); for (let i = 0; i < shuffle.length; i++) { const ci = shuffle[i], sr = Math.floor(ci / gridSize), sc = ci % gridSize, dr = Math.floor(i / gridSize), dc = i % gridSize; ctx.drawImage(img, (sc / gridSize) * img.width, (sr / gridSize) * img.height, img.width / gridSize, img.height / gridSize, dc * ts, dr * ts, ts, ts); } ctx.strokeStyle = gapCol || '#0F172A'; ctx.lineWidth = 1; for (let r = 0; r <= gridSize; r++) { ctx.beginPath(); ctx.moveTo(0, r * ts); ctx.lineTo(s, r * ts); ctx.stroke(); ctx.beginPath(); ctx.moveTo(r * ts, 0); ctx.lineTo(r * ts, s); ctx.stroke(); } }; img.onerror = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#F00'; ctx.fillText('Error', 4, 20); }; img.src = imgData; }
+        function renderPuzzleThumbnail(canvas, imgData, gridSize, shuffle, borderCol, gapCol) { const ctx = canvas.getContext('2d'), img = new Image(); img.onload = () => { const s = Math.min(canvas.width, canvas.height); canvas.width = s; canvas.height = s; const ts = s / gridSize; ctx.clearRect(0, 0, s, s); for (let i = 0; i < shuffle.length; i++) { const ci = shuffle[i], sr = Math.floor(ci / gridSize), sc = ci % gridSize, dr = Math.floor(i / gridSize), dc = i % gridSize; ctx.drawImage(img, (sc / gridSize) * img.width, (sr / gridSize) * img.height, img.width / gridSize, img.height / gridSize, dc * ts, dr * ts, ts, ts); } ctx.strokeStyle = gapCol || '#0F172A'; ctx.lineWidth = 1; for (let r = 0; r <= gridSize; r++) { ctx.beginPath(); ctx.moveTo(0, r * ts); ctx.lineTo(s, r * ts); ctx.stroke(); ctx.beginPath(); ctx.moveTo(r * ts, 0); ctx.lineTo(r * ts, s); ctx.stroke(); } }; img.onerror = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#EF4444'; ctx.font = '11px sans-serif'; ctx.fillText('Load error', 4, 16); }; img.src = imgData; }
 
-        // === RECONSTRUCTION ===
+        // ── RECONSTRUCTION ENGINE ──
         function createReconstructionController(level, durationMs, getElapsed, onSwap, onComplete) {
             let cancelled = false, timeoutId = null; const tiles = [...level.shuffleState];
             function getMisplaced() { const m = []; for (let i = 0; i < tiles.length; i++)if (tiles[i] !== i) m.push(i); return m; }
             function forceComplete() { if (timeoutId) clearTimeout(timeoutId); for (let i = 0; i < tiles.length; i++) { if (tiles[i] !== i) { const tp = tiles.indexOf(i); if (tp !== -1 && tp !== i) { [tiles[i], tiles[tp]] = [tiles[tp], tiles[i]]; if (onSwap) onSwap(i, tp, tiles[i], tiles[tp]); } } } for (let i = 0; i < tiles.length; i++) { if (tiles[i] !== i) { const tp = tiles.indexOf(i); if (tp !== -1) { [tiles[i], tiles[tp]] = [tiles[tp], tiles[i]]; if (onSwap) onSwap(i, tp, tiles[i], tiles[tp]); } } } if (onComplete) onComplete(); }
-            function performNextSwap(startTime) { if (cancelled) return; const elapsed = getElapsed ? getElapsed() : (performance.now() - startTime); const remaining = durationMs - elapsed; const misplaced = getMisplaced(); if (misplaced.length === 0) { if (onComplete) onComplete(); return; } if (remaining <= 0) { forceComplete(); return; } const idealDelay = remaining / misplaced.length; const jitter = (Math.random() - 0.5) * 0.6 * idealDelay; const nextDelay = clamp(idealDelay + jitter, 30, 500); const rp = misplaced[Math.floor(Math.random() * misplaced.length)]; const tp = tiles.indexOf(rp); if (tp !== -1 && tp !== rp) { [tiles[rp], tiles[tp]] = [tiles[tp], tiles[rp]]; if (onSwap) onSwap(rp, tp, tiles[rp], tiles[tp]); } timeoutId = setTimeout(() => performNextSwap(startTime), nextDelay); }
+            function performNextSwap(startTime) { if (cancelled) return; const elapsed = getElapsed ? getElapsed() : (performance.now() - startTime); const remaining = durationMs - elapsed; const misplaced = getMisplaced(); if (misplaced.length === 0) { if (onComplete) onComplete(); return; } if (remaining <= 100) { forceComplete(); return; } const idealDelay = remaining / misplaced.length; const jitter = (Math.random() - 0.5) * 0.6 * idealDelay; const nextDelay = clamp(idealDelay + jitter, 30, 450); const rp = misplaced[Math.floor(Math.random() * misplaced.length)]; const tp = tiles.indexOf(rp); if (tp !== -1 && tp !== rp) { [tiles[rp], tiles[tp]] = [tiles[tp], tiles[rp]]; if (onSwap) onSwap(rp, tp, tiles[rp], tiles[tp]); } timeoutId = setTimeout(() => performNextSwap(startTime), nextDelay); }
             return { start: () => { cancelled = false; performNextSwap(performance.now()); }, cancel: () => { cancelled = true; if (timeoutId) clearTimeout(timeoutId); }, forceComplete };
         }
 
-        // === PLAY ENGINE ===
+        // ── PLAY ENGINE ──
         function renderPlayPuzzle(container, level) { container.innerHTML = ''; container.style.gridTemplateColumns = `repeat(${level.gridSize},1fr)`; APP_STATE.currentTiles = [...level.shuffleState]; for (let i = 0; i < APP_STATE.currentTiles.length; i++) { const tile = document.createElement('div'); tile.className = 'play-tile'; tile.dataset.currentPos = i; const ci = APP_STATE.currentTiles[i], row = Math.floor(ci / level.gridSize), col = ci % level.gridSize; tile.style.backgroundImage = `url(${level.imageData})`; tile.style.backgroundSize = `${level.gridSize * 100}% ${level.gridSize * 100}%`; tile.style.backgroundPosition = `${(col / (level.gridSize - 1)) * 100}% ${(row / (level.gridSize - 1)) * 100}%`; container.appendChild(tile); } }
         function updatePlayTile(pos, correctIdx, gridSize) { const tile = document.getElementById('play-puzzle-container').children[pos]; if (!tile) return; const row = Math.floor(correctIdx / gridSize), col = correctIdx % gridSize; tile.style.backgroundPosition = `${(col / (gridSize - 1)) * 100}% ${(row / (gridSize - 1)) * 100}%`; }
 
+        function validateBeforePlay() {
+            const errors = [];
+            if (currentProject.levels.length < 2) errors.push('You need at least 2 levels to play.');
+            currentProject.levels.forEach((l, i) => {
+                if (!l.imageData) errors.push(`Level ${i + 1}: Missing image — click the card to upload.`);
+                if (!l.subject || !l.subject.trim()) errors.push(`Level ${i + 1}: Missing subject name — enter it in Grid Configuration.`);
+            });
+            const container = document.getElementById('validation-errors');
+            const list = document.getElementById('validation-error-list');
+            if (errors.length) { list.innerHTML = errors.map(e => `<li>• ${e}</li>`).join(''); container.classList.add('visible'); container.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+            container.classList.remove('visible'); return true;
+        }
+
         function startPlaySequence() {
-            if (currentProject.levels.length === 0) { alert('Add at least 2 levels.'); return; }
-            const missing = []; currentProject.levels.forEach((l, i) => { if (!l.imageData) missing.push(`Level ${i + 1}: missing image`); if (!l.subject?.trim()) missing.push(`Level ${i + 1}: missing subject`); });
-            if (missing.length) { alert('Cannot play:\n\n' + missing.join('\n')); return; }
+            if (!validateBeforePlay()) return;
+            document.getElementById('validation-errors').classList.remove('visible');
             APP_STATE.isPlaying = true; APP_STATE.currentPhase = 'play_intro'; document.getElementById('app-container').className = 'showing-play';
             document.getElementById('play-subject-reveal').classList.remove('visible'); document.getElementById('play-subject-reveal').textContent = '';
             document.getElementById('play-puzzle-container').classList.remove('glow'); document.getElementById('pause-overlay').classList.remove('visible');
@@ -1142,6 +1362,7 @@
             const level = currentProject.levels[index];
             const timerDuration = (level.timer || currentProject.defaultTimer) * 1000;
             document.getElementById('play-level-label').textContent = `LEVEL ${index + 1} / ${currentProject.levels.length}`;
+            document.getElementById('play-level-label').style.opacity = '1';
             document.getElementById('play-subject-reveal').classList.remove('visible'); document.getElementById('play-subject-reveal').textContent = '';
             document.getElementById('play-puzzle-container').classList.remove('glow');
             document.getElementById('play-timer').textContent = '00:00.000'; document.getElementById('play-progress-fill').style.width = '0%';
@@ -1158,7 +1379,9 @@
             APP_STATE.reconstructionController = ctrl; ctrl.start();
             function loop() {
                 if (!APP_STATE.isPlaying || APP_STATE.currentPhase !== 'level_play' || completed) return;
-                const e = getElapsed(), p = Math.min(e / durationMs, 1); document.getElementById('play-timer').textContent = formatTime(e); document.getElementById('play-progress-fill').style.width = (p * 100) + '%';
+                const e = getElapsed(), p = Math.min(e / durationMs, 1);
+                document.getElementById('play-timer').textContent = formatTime(e);
+                document.getElementById('play-progress-fill').style.width = (p * 100) + '%';
                 if (p >= 1 && !completed) { completed = true; if (APP_STATE.reconstructionController) APP_STATE.reconstructionController.forceComplete(); document.getElementById('play-puzzle-container').classList.add('glow'); document.getElementById('play-subject-reveal').textContent = level.subject; document.getElementById('play-subject-reveal').classList.add('visible'); document.getElementById('play-progress-fill').style.width = '100%'; document.getElementById('play-timer').textContent = formatTime(durationMs); setTimeout(() => { if (APP_STATE.isPlaying && APP_STATE.currentPhase === 'level_play') onComplete(); }, currentProject.freezeDuration * 1000); return; }
                 if (!APP_STATE.isPaused) APP_STATE.timerAnimationId = requestAnimationFrame(loop);
             }
@@ -1170,12 +1393,12 @@
             if (APP_STATE.reconstructionController) { APP_STATE.reconstructionController.cancel(); APP_STATE.reconstructionController = null; }
             if (APP_STATE.timerAnimationId) { cancelAnimationFrame(APP_STATE.timerAnimationId); APP_STATE.timerAnimationId = null; }
             const next = index + 1; if (next >= currentProject.levels.length) { finishAllLevels(); return; }
-            const pc = document.getElementById('play-canvas'), style = currentProject.transitionStyle; pc.style.transition = 'opacity 0.35s,transform 0.35s';
+            const pc = document.getElementById('play-canvas'), style = currentProject.transitionStyle; pc.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
             if (style === 'fade') pc.style.opacity = '0';
             else if (style === 'pop') { pc.style.opacity = '0'; pc.style.transform = 'translate(-50%,-50%) scale(0.9)'; }
             else if (style === 'slide') { pc.style.opacity = '0'; pc.style.transform = 'translate(calc(-50% + 40px),-50%)'; }
             else if (style === 'zoom') { pc.style.opacity = '0'; pc.style.transform = 'translate(-50%,-50%) scale(0.8)'; }
-            setTimeout(() => { pc.style.transition = 'none'; pc.style.opacity = '1'; pc.style.transform = 'translate(-50%,-50%) scale(1)'; pc.offsetHeight; pc.style.transition = 'opacity 0.4s'; playLevelSequence(next); }, 350);
+            setTimeout(() => { pc.style.transition = 'none'; pc.style.opacity = '1'; pc.style.transform = 'translate(-50%,-50%) scale(1)'; void pc.offsetHeight; pc.style.transition = 'opacity 0.4s ease'; playLevelSequence(next); }, 350);
         }
 
         function finishAllLevels() {
@@ -1221,7 +1444,7 @@
             document.getElementById('play-puzzle-container').classList.remove('glow');
         }
 
-        // === LEVEL MANAGEMENT ===
+        // ── LEVEL MANAGEMENT ──
         function createDefaultLevel(index) { return { index, imageData: null, imageFileName: '', gridSize: clamp(index + 2, 3, 20), subject: '', shuffleState: [], timer: null }; }
         function updateLevelCount(newCount) {
             const old = currentProject.levels.length; if (newCount === old) return;
@@ -1247,7 +1470,7 @@
             const container = document.getElementById('puzzle-cards-container'), levels = currentProject.levels, colors = getCurrentColors();
             container.style.setProperty('--thumbnail-border', currentProject.thumbnail.borderWidth + 'px'); container.style.setProperty('--spacing', currentProject.thumbnail.spacing + 'px');
             document.getElementById('end-grid-container').style.setProperty('--spacing', currentProject.thumbnail.spacing + 'px');
-            if (!levels.length) { container.innerHTML = ''; container.style.gridTemplateColumns = ''; container.style.gridTemplateRows = ''; container.appendChild(Object.assign(document.createElement('div'), { className: 'empty-state', innerHTML: '<span class="icon">🧩</span><span class="message">No levels yet</span>' })); return; }
+            if (!levels.length) { container.innerHTML = ''; container.style.gridTemplateColumns = ''; container.style.gridTemplateRows = ''; const empty = document.createElement('div'); empty.className = 'empty-state'; empty.innerHTML = '<span class="icon">🧩</span><span class="message">No levels configured yet</span><span class="hint">Select number of levels above to begin</span>'; container.appendChild(empty); return; }
             const layout = calculateLayout(levels.length); container.innerHTML = ''; container.style.gridTemplateColumns = `repeat(${layout.cols},1fr)`; container.style.gridTemplateRows = `repeat(${layout.rows},1fr)`;
             container.style.justifyContent = (layout.rows * layout.cols > levels.length) ? 'center' : 'stretch'; container.style.alignContent = 'center';
             levels.forEach((level, i) => {
@@ -1255,7 +1478,7 @@
                 if (currentProject.thumbnail.showLevelLabels) { const le = document.createElement('div'); le.className = 'card-level-label'; le.textContent = `LEVEL ${i + 1}`; card.appendChild(le); }
                 if (level.imageData && level.shuffleState?.length) { const c = document.createElement('canvas'); c.width = 200; c.height = 200; card.appendChild(c); requestAnimationFrame(() => renderPuzzleThumbnail(c, level.imageData, level.gridSize, level.shuffleState, colors.puzzleBorder, colors.gridGap)); }
                 else { const ph = document.createElement('div'); ph.className = 'card-placeholder'; ph.innerHTML = '<span class="icon">📷</span><span>Click to upload</span>'; card.appendChild(ph); }
-                if (level.imageData) { const sb = document.createElement('button'); sb.className = 'shuffle-btn'; sb.innerHTML = '🔄'; sb.title = 'Reshuffle'; sb.addEventListener('click', e => { e.stopPropagation(); shuffleLevel(level); renderSetupCanvas(); markDirty(); }); card.appendChild(sb); }
+                if (level.imageData) { const sb = document.createElement('button'); sb.className = 'shuffle-btn'; sb.innerHTML = '🔄'; sb.title = 'Reshuffle this puzzle'; sb.addEventListener('click', e => { e.stopPropagation(); shuffleLevel(level); renderSetupCanvas(); markDirty(); }); card.appendChild(sb); }
                 card.addEventListener('click', () => { pendingUploadLevelIndex = i; document.getElementById('hidden-file-input').click(); }); container.appendChild(card);
             });
         }
@@ -1265,7 +1488,7 @@
             const reader = new FileReader(); reader.onload = e => { level.imageData = e.target.result; level.imageFileName = file.name; if (!level.shuffleState?.length) shuffleLevel(level); renderSetupCanvas(); markDirty(); pendingUploadLevelIndex = null; }; reader.readAsDataURL(file);
         }
 
-        // === TIMER EXCEPTIONS ===
+        // ── TIMER EXCEPTIONS ──
         function renderTimerExceptions() {
             const container = document.getElementById('timer-exceptions-container');
             const exceptions = Object.entries(currentProject.timerExceptions);
@@ -1278,20 +1501,20 @@
                     currentProject.levels.forEach((_, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `Level ${i + 1}`; if (i === parseInt(levelIdx)) o.selected = true; sel.appendChild(o); });
                     sel.addEventListener('change', e => { delete currentProject.timerExceptions[levelIdx]; currentProject.timerExceptions[e.target.value] = seconds; markDirty(); renderTimerExceptions(); });
                     const inp = document.createElement('input'); inp.type = 'number'; inp.min = 1; inp.max = 120; inp.value = seconds;
-                    inp.addEventListener('input', e => { currentProject.timerExceptions[levelIdx] = parseInt(e.target.value) || 15; markDirty(); });
-                    const del = document.createElement('button'); del.className = 'btn-small btn-danger'; del.textContent = '×'; del.addEventListener('click', () => { delete currentProject.timerExceptions[levelIdx]; markDirty(); renderTimerExceptions(); });
+                    inp.addEventListener('input', e => { currentProject.timerExceptions[levelIdx] = parseInt(e.target.value) || currentProject.defaultTimer; markDirty(); });
+                    const del = document.createElement('button'); del.className = 'btn-small btn-danger'; del.textContent = '×'; del.title = 'Remove exception';
+                    del.addEventListener('click', () => { delete currentProject.timerExceptions[levelIdx]; markDirty(); renderTimerExceptions(); });
                     row.appendChild(sel); row.appendChild(inp); row.appendChild(del); container.appendChild(row);
                 });
                 const addBtn = document.createElement('button'); addBtn.className = 'btn-small btn-secondary'; addBtn.textContent = '+ Add Exception'; addBtn.style.marginTop = '4px';
                 addBtn.addEventListener('click', () => { const avail = currentProject.levels.findIndex((_, i) => !currentProject.timerExceptions[i]); if (avail >= 0) { currentProject.timerExceptions[avail] = currentProject.defaultTimer; markDirty(); renderTimerExceptions(); } else alert('All levels already have exceptions.'); });
                 container.appendChild(addBtn);
             }
-            // Re-bind add button if in "none" state
             const addBtn2 = document.getElementById('btn-add-exception');
             if (addBtn2) addBtn2.addEventListener('click', () => { const avail = currentProject.levels.findIndex((_, i) => !currentProject.timerExceptions[i]); if (avail >= 0) { currentProject.timerExceptions[avail] = currentProject.defaultTimer; markDirty(); renderTimerExceptions(); } });
         }
 
-        // === UI ===
+        // ── UI ──
         function renderControlPanel() {
             document.getElementById('input-project-name').value = currentProject.name;
             document.getElementById('select-level-count').value = currentProject.levels.length || 10;
@@ -1317,23 +1540,25 @@
 
         function updateStorageMeter() {
             const u = StorageManager.getStorageUsage(); document.getElementById('storage-usage-text').textContent = `${u.usedMB} MB / ${MAX_STORAGE_MB} MB`;
-            const f = document.getElementById('storage-meter-fill'); f.style.width = Math.min(parseFloat(u.percentOfLimit), 100) + '%'; f.classList.remove('warning', 'danger');
-            const p = parseFloat(u.percentOfLimit); if (p > 80) f.classList.add('danger'); else if (p > 60) f.classList.add('warning');
+            const f = document.getElementById('storage-meter-fill'); f.style.width = Math.min(parseFloat(u.percentOfLimit), 100) + '%'; f.classList.remove('normal', 'warning', 'danger');
+            const p = parseFloat(u.percentOfLimit); if (p > 85) f.classList.add('danger'); else if (p > 60) f.classList.add('warning'); else f.classList.add('normal');
         }
 
         function renderRecentProjects() {
             const list = document.getElementById('recent-projects-list'), projects = StorageManager.getAllProjects();
-            if (!projects.length) { list.innerHTML = '<div style="font-size:0.72rem;color:var(--panel-secondary);padding:6px 0;">No saved projects. Save to see here.</div>'; return; }
-            list.innerHTML = ''; projects.slice(0, 5).forEach(p => {
-                const d = document.createElement('div'); d.className = 'recent-item'; const date = new Date(p.modifiedAt).toLocaleDateString();
+            if (!projects.length) { list.innerHTML = '<div style="font-size:0.72rem;color:var(--panel-secondary);padding:6px 0;">No saved projects yet.</div>'; return; }
+            list.innerHTML = ''; projects.slice(0, 6).forEach(p => {
+                const d = document.createElement('div'); d.className = 'recent-item'; if (p.id === currentProject.id) d.classList.add('active');
+                const date = new Date(p.modifiedAt).toLocaleDateString();
                 d.innerHTML = `<span class="project-name">${escapeHTML(p.name)}</span><span class="project-meta">${p.levelCount} lvls · ${date}</span>`;
                 const delBtn = document.createElement('button'); delBtn.className = 'delete-btn'; delBtn.textContent = '🗑'; delBtn.title = 'Delete project';
-                delBtn.addEventListener('click', e => { e.stopPropagation(); if (confirm(`Delete "${p.name}"?`)) { StorageManager.deleteProject(p.id); renderRecentProjects(); updateStorageMeter(); } });
-                d.appendChild(delBtn); d.addEventListener('click', () => loadProjectById(p.id)); list.appendChild(d);
+                delBtn.addEventListener('click', e => { e.stopPropagation(); if (confirm(`Delete "${p.name}"? This cannot be undone.`)) { StorageManager.deleteProject(p.id); renderRecentProjects(); updateStorageMeter(); if (p.id === currentProject.id) { currentProject = createDefaultProject(); for (let i = 0; i < 10; i++)currentProject.levels.push(createDefaultLevel(i)); applyTheme(currentProject.themePreset); renderControlPanel(); renderSetupCanvas(); } } });
+                d.appendChild(delBtn); d.addEventListener('click', () => { if (p.id !== currentProject.id) loadProjectById(p.id); }); list.appendChild(d);
             });
         }
 
         function loadProjectById(id) {
+            if (APP_STATE.hasUnsavedChanges && !confirm('You have unsaved changes. Load another project?')) return;
             const p = StorageManager.loadProject(id); if (p) { currentProject = p; applyTheme(currentProject.themePreset); renderControlPanel(); renderSetupCanvas(); APP_STATE.hasUnsavedChanges = false; }
         }
 
@@ -1342,10 +1567,10 @@
 
         function showSaveToast() {
             let t = document.getElementById('save-toast'); if (!t) { t = document.createElement('div'); t.id = 'save-toast'; document.body.appendChild(t); }
-            t.textContent = '✓ Project saved'; t.style.opacity = '1'; setTimeout(() => t.style.opacity = '0', 1500);
+            t.textContent = '✓ Project saved'; t.style.opacity = '1'; setTimeout(() => t.style.opacity = '0', 1800);
         }
 
-        // === EVENT HANDLERS ===
+        // ── EVENT HANDLERS ──
         function setupEventListeners() {
             document.getElementById('input-project-name').addEventListener('input', e => { currentProject.name = e.target.value || 'Untitled Project'; markDirty(); });
             document.getElementById('select-level-count').addEventListener('change', e => updateLevelCount(parseInt(e.target.value)));
@@ -1361,26 +1586,38 @@
             document.getElementById('slider-spacing').addEventListener('input', e => { currentProject.thumbnail.spacing = parseInt(e.target.value); document.getElementById('thumbnail-spacing-value').textContent = e.target.value; renderSetupCanvas(); markDirty(); });
             document.getElementById('toggle-show-labels').addEventListener('change', e => { currentProject.thumbnail.showLevelLabels = e.target.checked; renderSetupCanvas(); markDirty(); });
             document.getElementById('btn-play').addEventListener('click', startPlaySequence);
-            document.getElementById('btn-save').addEventListener('click', () => { if (StorageManager.saveProject(currentProject)) { showSaveToast(); renderRecentProjects(); updateStorageMeter(); } else alert('Save failed. Storage may be full.'); });
-            document.getElementById('btn-new-project').addEventListener('click', () => { if (APP_STATE.hasUnsavedChanges && !confirm('Unsaved changes. Continue?')) return; currentProject = createDefaultProject(); for (let i = 0; i < 10; i++)currentProject.levels.push(createDefaultLevel(i)); applyTheme(currentProject.themePreset); renderControlPanel(); renderSetupCanvas(); APP_STATE.hasUnsavedChanges = false; document.getElementById('app-container').className = 'showing-setup'; APP_STATE.currentPhase = 'setup'; });
+            document.getElementById('btn-save').addEventListener('click', () => { if (StorageManager.saveProject(currentProject)) { showSaveToast(); renderRecentProjects(); updateStorageMeter(); } });
+            document.getElementById('btn-new-project').addEventListener('click', () => { if (APP_STATE.hasUnsavedChanges && !confirm('You have unsaved changes. Create a new project?')) return; currentProject = createDefaultProject(); for (let i = 0; i < 10; i++)currentProject.levels.push(createDefaultLevel(i)); applyTheme(currentProject.themePreset); renderControlPanel(); renderSetupCanvas(); APP_STATE.hasUnsavedChanges = false; document.getElementById('app-container').className = 'showing-setup'; APP_STATE.currentPhase = 'setup'; document.getElementById('validation-errors').classList.remove('visible'); });
             document.getElementById('btn-pause').addEventListener('click', pausePlay);
             document.getElementById('btn-skip').addEventListener('click', skipCurrentLevel);
             document.getElementById('btn-stop').addEventListener('click', stopPlaySequence);
             document.getElementById('hidden-file-input').addEventListener('change', e => { if (e.target.files?.[0]) { handleImageUpload(e.target.files[0]); e.target.value = ''; } });
             document.addEventListener('keydown', e => {
                 if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
-                if (APP_STATE.currentPhase === 'setup') { if (e.key === 'Enter') { e.preventDefault(); startPlaySequence(); } if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); document.getElementById('btn-save').click(); } }
-                if (APP_STATE.currentPhase === 'level_play') { if (e.code === 'Space') { e.preventDefault(); pausePlay(); } if (e.key === 'ArrowRight') { e.preventDefault(); skipCurrentLevel(); } if (e.key === 'Escape') { e.preventDefault(); stopPlaySequence(); } }
+                if (APP_STATE.currentPhase === 'setup' || APP_STATE.currentPhase === 'end_screen') {
+                    if (e.key === 'Enter') { e.preventDefault(); startPlaySequence(); }
+                    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); document.getElementById('btn-save').click(); }
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'n') { e.preventDefault(); document.getElementById('btn-new-project').click(); }
+                }
+                if (APP_STATE.currentPhase === 'level_play') {
+                    if (e.code === 'Space') { e.preventDefault(); pausePlay(); }
+                    if (e.key === 'ArrowRight') { e.preventDefault(); skipCurrentLevel(); }
+                    if (e.key === 'Escape') { e.preventDefault(); stopPlaySequence(); }
+                }
+                if (APP_STATE.currentPhase === 'end_screen' && e.key === 'Escape') { e.preventDefault(); stopPlaySequence(); }
             });
-            window.addEventListener('beforeunload', e => { if (APP_STATE.hasUnsavedChanges) { e.preventDefault(); e.returnValue = 'You have unsaved changes.'; } });
+            window.addEventListener('beforeunload', e => { if (APP_STATE.hasUnsavedChanges) { e.preventDefault(); e.returnValue = 'You have unsaved changes. Leave anyway?'; } });
         }
 
+        // ── INITIALIZATION ──
         function initialize() {
             const aid = localStorage.getItem(STORAGE_ACTIVE_KEY);
             if (aid) { const p = StorageManager.loadProject(aid); if (p) currentProject = p; }
             if (!currentProject.levels.length) { for (let i = 0; i < 10; i++)currentProject.levels.push(createDefaultLevel(i)); }
             applyTheme(currentProject.themePreset); renderControlPanel(); renderSetupCanvas(); setupEventListeners(); updateStorageMeter();
-            console.log('Reveal Studio — Session 4: Project Management ready');
+            console.log('%c🎬 Reveal Studio Long Form %cv1.0 Production', 'font-weight:700;font-size:14px;', 'color:#94A3B8;');
+            console.log('%cZero dependencies • Single HTML file • Ready for production', 'color:#64748B;');
+            console.log('Project:', currentProject.name, '| Levels:', currentProject.levels.length, '| Theme:', currentProject.themePreset);
         }
         initialize();
     </script>
