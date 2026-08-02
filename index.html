@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reveal Studio — Long Form Generator</title>
+    <style>
+        /* === RESET & BASE === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* === CSS CUSTOM PROPERTIES (DEFAULT: DARK THEME) === */
+        :root {
+            /* Theme variables updated via JS */
+            --bg: #0B1120;
+            --caption: #FFFFFF;
+            --subject: #F1F5F9;
+            --timer: #38BDF8;
+            --level-label: #94A3B8;
+            --puzzle-border: #1E293B;
+            --progress: #3B82F6;
+            --progress-bg: #334155;
+            --grid-gap: #0F172A;
+
+            /* UI/Panel variables (Fixed dark mode for UI) */
+            --panel-bg: #111827;
+            --panel-text: #E2E8F0;
+            --panel-secondary: #94A3B8;
+            --border-color: #1E293B;
+            --accent: #3B82F6;
+            --accent-hover: #60A5FA;
+            --input-bg: #1E293B;
+            --input-border: #334155;
+
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+            --canvas-radius: 16px;
+            --control-radius: 14px;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: #000;
+            color: var(--panel-text);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* === LAYOUT === */
+        #app-container {
+            display: flex;
+            flex-direction: row;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        #control-panel {
+            width: 380px;
+            min-width: 320px;
+            background-color: var(--panel-bg);
+            border-right: 1px solid var(--border-color);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 24px;
+            height: 100%;
+        }
+
+        #canvas-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-color: #000;
+            position: relative;
+        }
+
+        .canvas-container {
+            width: 100%;
+            max-width: 1280px;
+            aspect-ratio: 16 / 9;
+            background-color: var(--bg);
+            border-radius: var(--canvas-radius);
+            position: absolute;
+            overflow: hidden;
+            transition: background-color 0.4s ease, color 0.4s ease;
+            color: var(--caption);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Hide canvases not currently in use */
+        .hidden {
+            display: none !important;
+        }
+
+        /* === CONTROL PANEL STYLES === */
+        .panel-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .panel-section h3 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--panel-secondary);
+            margin-bottom: 4px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+        }
+
+        label {
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            background-color: var(--input-bg);
+            border: 1px solid var(--input-border);
+            color: var(--panel-text);
+            padding: 10px;
+            border-radius: 8px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        button {
+            background-color: var(--input-bg);
+            color: var(--panel-text);
+            border: 1px solid var(--input-border);
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            background-color: var(--input-border);
+        }
+
+        button.primary {
+            background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+            color: white;
+            border: none;
+            font-size: 1.1rem;
+            padding: 14px 32px;
+            border-radius: 14px;
+        }
+
+        button.primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .color-picker-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .color-picker-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+        }
+
+        input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 0;
+            background: none;
+        }
+
+        input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        input[type="color"]::-webkit-color-swatch {
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+
+        /* === CANVAS STYLES (Placeholders for Session 1) === */
+        #caption-overlay {
+            position: absolute;
+            top: 5%;
+            width: 100%;
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--caption);
+            z-index: 10;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .placeholder-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--level-label);
+            font-size: 1.5rem;
+            font-weight: bold;
+            opacity: 0.5;
+        }
+
+        /* === RESPONSIVE === */
+        @media (max-width: 900px) {
+            #app-container {
+                flex-direction: column;
+                overflow-y: auto;
+            }
+
+            #control-panel {
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                order: 2;
+                /* Move panel below canvas */
+            }
+
+            #canvas-wrapper {
+                order: 1;
+                min-height: 50vh;
+                width: 100%;
+            }
+
+            body {
+                overflow: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="app-container">
+
+        <div id="control-panel">
+
+            <div class="panel-section">
+                <h3>Project Details</h3>
+                <label>Project Name
+                    <input type="text" id="input-project-name" value="Untitled Project">
+                </label>
+                <label>Level Count
+                    <select id="select-level-count">
+                        <option value="10" selected>10 Levels</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="panel-section" id="grid-config-section">
+                <h3>Grid Configuration</h3>
+                <div id="grid-config-list" style="font-size: 0.85rem; color: var(--panel-secondary);">
+                    (Levels will appear here in Session 2)
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>Timer & Text</h3>
+                <label>Global Caption Input
+                    <input type="text" id="input-caption" value="Can You Beat 15 Seconds?">
+                </label>
+                <label>Default Timer (seconds)
+                    <input type="number" id="input-timer" value="15" min="1" max="300">
+                </label>
+                <button id="btn-add-exception">+ Add Timer Exception</button>
+                <div id="timer-exceptions-list"></div>
+            </div>
+
+            <div class="panel-section">
+                <h3>Appearance</h3>
+                <label>Transition Freeze (hold)
+                    <select id="select-freeze">
+                        <option value="1">1 Second</option>
+                        <option value="2" selected>2 Seconds</option>
+                        <option value="3">3 Seconds</option>
+                        <option value="4">4 Seconds</option>
+                        <option value="5">5 Seconds</option>
+                    </select>
+                </label>
+                <label>Transition Style
+                    <select id="select-transition">
+                        <option value="fade" selected>Fade</option>
+                        <option value="pop">Pop</option>
+                        <option value="slide">Slide</option>
+                        <option value="zoom">Zoom</option>
+                    </select>
+                </label>
+                <label>Theme Preset
+                    <select id="select-theme">
+                        <option value="dark" selected>Dark</option>
+                        <option value="light">Light</option>
+                        <option value="neon">Neon</option>
+                        <option value="ocean">Ocean</option>
+                        <option value="sunset">Sunset</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                </label>
+
+                <div id="custom-colors-container" class="color-picker-grid hidden">
+                    <label class="color-picker-item">Background <input type="color" data-key="background"></label>
+                    <label class="color-picker-item">Caption <input type="color" data-key="captionText"></label>
+                    <label class="color-picker-item">Subject <input type="color" data-key="subjectText"></label>
+                    <label class="color-picker-item">Timer <input type="color" data-key="timerText"></label>
+                    <label class="color-picker-item">Level Label <input type="color" data-key="levelLabelText"></label>
+                    <label class="color-picker-item">Puz. Border <input type="color" data-key="puzzleBorder"></label>
+                    <label class="color-picker-item">Prog. Bar <input type="color" data-key="progressBar"></label>
+                    <label class="color-picker-item">Prog. BG <input type="color" data-key="progressBg"></label>
+                    <label class="color-picker-item">Grid Gap <input type="color" data-key="gridGap"></label>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>Thumbnail Settings</h3>
+                <label>Title Size (<span id="lbl-title-size">36</span>px)
+                    <input type="range" id="slider-title-size" min="24" max="64" value="36">
+                </label>
+                <label>Border Width (<span id="lbl-border-width">3</span>px)
+                    <input type="range" id="slider-border-width" min="0" max="10" value="3">
+                </label>
+                <label>Spacing (<span id="lbl-spacing">14</span>px)
+                    <input type="range" id="slider-spacing" min="8" max="24" value="14">
+                </label>
+                <label style="flex-direction: row; align-items: center; justify-content: space-between;">
+                    Show Level Labels
+                    <input type="checkbox" id="toggle-labels" checked>
+                </label>
+            </div>
+
+            <div class="panel-section" style="margin-top: 10px;">
+                <button id="btn-play" class="primary">▶ PLAY</button>
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button id="btn-save" style="flex: 1;">💾 SAVE</button>
+                    <button id="btn-new" style="flex: 1;">➕ NEW PROJECT</button>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h3>Recent Projects</h3>
+                <div id="recent-projects-list" style="font-size: 0.85rem; color: var(--panel-secondary);">
+                    No recent projects.
+                </div>
+            </div>
+
+            <div id="storage-meter"
+                style="font-size: 0.75rem; color: var(--panel-secondary); text-align: center; margin-top: auto;">
+                Storage: 0.00 MB used
+            </div>
+
+        </div>
+
+        <div id="canvas-wrapper">
+
+            <div id="setup-canvas" class="canvas-container">
+                <div id="caption-overlay">Can You Beat 15 Seconds?</div>
+                <div id="puzzle-grid-container"></div>
+                <div class="placeholder-text">Setup Canvas (No levels yet)</div>
+            </div>
+
+            <div id="play-canvas" class="canvas-container hidden">
+                <div id="play-caption"></div>
+                <div id="play-level-label"></div>
+                <div id="play-puzzle-container"></div>
+                <div id="play-timer"></div>
+                <div id="play-progress-bar">
+                    <div id="play-progress-fill"></div>
+                </div>
+                <div id="play-subject-reveal"></div>
+                <div id="play-controls">
+                    <button id="btn-pause">Pause</button>
+                    <button id="btn-skip">Skip</button>
+                    <button id="btn-stop">Stop</button>
+                </div>
+                <div id="pause-overlay">PAUSED</div>
+                <div class="placeholder-text">Play Canvas</div>
+            </div>
+
+            <div id="end-canvas" class="canvas-container hidden">
+                <div id="end-caption"></div>
+                <div id="end-grid-container"></div>
+                <div class="placeholder-text">End Canvas</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // 1. CONSTANTS & UTILS
+        function generateUUID() {
+            return typeof crypto !== 'undefined' && crypto.randomUUID
+                ? crypto.randomUUID()
+                : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+                    var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                    return v.toString(16);
+                });
+        }
+
+        const THEME_PRESETS = {
+            dark: { background: '#0B1120', captionText: '#FFFFFF', subjectText: '#F1F5F9', timerText: '#38BDF8', levelLabelText: '#94A3B8', puzzleBorder: '#1E293B', progressBar: '#3B82F6', progressBg: '#334155', gridGap: '#0F172A' },
+            light: { background: '#F8F9FC', captionText: '#1E293B', subjectText: '#0F172A', timerText: '#2563EB', levelLabelText: '#64748B', puzzleBorder: '#CBD5E1', progressBar: '#3B82F6', progressBg: '#E2E8F0', gridGap: '#F1F5F9' },
+            neon: { background: '#0A0A0A', captionText: '#F0E68C', subjectText: '#FFB347', timerText: '#FFD966', levelLabelText: '#E0E0E0', puzzleBorder: '#FF6EC7', progressBar: '#FF6EC7', progressBg: '#2F2F3A', gridGap: '#1A1A2E' },
+            ocean: { background: '#0C4A6E', captionText: '#E0F2FE', subjectText: '#BAE6FD', timerText: '#38BDF8', levelLabelText: '#7DD3FC', puzzleBorder: '#0369A1', progressBar: '#06B6D4', progressBg: '#075985', gridGap: '#082F49' },
+            sunset: { background: '#1A0A0A', captionText: '#FED7AA', subjectText: '#FB923C', timerText: '#F97316', levelLabelText: '#FDBA74', puzzleBorder: '#9A3412', progressBar: '#EA580C', progressBg: '#431407', gridGap: '#2D0A00' },
+        };
+
+        const DEFAULT_PROJECT = {
+            id: generateUUID(),
+            name: 'Untitled Project',
+            createdAt: Date.now(),
+            modifiedAt: Date.now(),
+            caption: 'Can You Beat 15 Seconds?',
+            defaultTimer: 15,
+            timerExceptions: {},
+            freezeDuration: 2,
+            transitionStyle: 'fade',
+            themePreset: 'dark',
+            colors: { ...THEME_PRESETS.dark },
+            thumbnail: { titleSize: 36, borderWidth: 3, spacing: 14, showLevelLabels: true },
+            levels: [],
+        };
+
+        // 2. STATE
+        const APP_STATE = {
+            currentPhase: 'setup', // 'setup' | 'play_intro' | 'level_play' | 'end_screen'
+            activeLevelIndex: 0,
+        };
+
+        let activeProject = JSON.parse(JSON.stringify(DEFAULT_PROJECT));
+
+        // 3. STORAGE MANAGER (STUBS)
+        const StorageManager = {
+            saveProject(project) { console.log('Stub: saveProject', project); },
+            loadProject(id) { console.log('Stub: loadProject', id); return null; },
+            deleteProject(id) { console.log('Stub: deleteProject', id); },
+            getAllProjects() { console.log('Stub: getAllProjects'); return []; },
+            getStorageUsage() { return { usedBytes: 0, usedMB: '0.00', percentOfLimit: 0 }; },
+            clearAll() { console.log('Stub: clearAll'); },
+        };
+
+        // 4. THEME ENGINE
+        function applyTheme(presetName, customColors = null) {
+            const root = document.documentElement;
+            let colorsToApply;
+
+            if (presetName === 'custom' && customColors) {
+                colorsToApply = customColors;
+            } else {
+                colorsToApply = THEME_PRESETS[presetName] || THEME_PRESETS.dark;
+            }
+
+            // Apply to CSS custom properties on :root to affect canvases globally
+            root.style.setProperty('--bg', colorsToApply.background);
+            root.style.setProperty('--caption', colorsToApply.captionText);
+            root.style.setProperty('--subject', colorsToApply.subjectText);
+            root.style.setProperty('--timer', colorsToApply.timerText);
+            root.style.setProperty('--level-label', colorsToApply.levelLabelText);
+            root.style.setProperty('--puzzle-border', colorsToApply.puzzleBorder);
+            root.style.setProperty('--progress', colorsToApply.progressBar);
+            root.style.setProperty('--progress-bg', colorsToApply.progressBg);
+            root.style.setProperty('--grid-gap', colorsToApply.gridGap);
+
+            // Update custom color picker inputs to match current theme
+            if (presetName !== 'custom') {
+                document.querySelectorAll('#custom-colors-container input[type="color"]').forEach(input => {
+                    const key = input.dataset.key;
+                    if (colorsToApply[key]) input.value = colorsToApply[key];
+                });
+            }
+
+            // Toggle custom colors container visibility
+            const customContainer = document.getElementById('custom-colors-container');
+            if (presetName === 'custom') {
+                customContainer.classList.remove('hidden');
+            } else {
+                customContainer.classList.add('hidden');
+            }
+
+            activeProject.themePreset = presetName;
+            activeProject.colors = { ...colorsToApply };
+        }
+
+        // 5. INITIALIZATION & EVENT LISTENERS
+        function init() {
+            // Populate Level Count dropdown
+            const levelSelect = document.getElementById('select-level-count');
+            levelSelect.innerHTML = '';
+            for (let i = 2; i <= 30; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = `${i} Levels`;
+                if (i === 10) option.selected = true;
+                levelSelect.appendChild(option);
+            }
+
+            // Set up Theme Selector listener
+            const themeSelect = document.getElementById('select-theme');
+            themeSelect.addEventListener('change', (e) => {
+                applyTheme(e.target.value, activeProject.colors);
+            });
+
+            // Set up Custom Color Pickers listener
+            document.querySelectorAll('#custom-colors-container input[type="color"]').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    activeProject.colors[e.target.dataset.key] = e.target.value;
+                    applyTheme('custom', activeProject.colors);
+                });
+            });
+
+            // Caption Input to Canvas Overlay sync
+            const captionInput = document.getElementById('input-caption');
+            const captionOverlay = document.getElementById('caption-overlay');
+            captionInput.addEventListener('input', (e) => {
+                captionOverlay.textContent = e.target.value;
+                activeProject.caption = e.target.value;
+            });
+
+            // Initial theme application
+            applyTheme(activeProject.themePreset);
+            console.log("Session 1 Init Complete. Foundation Shell loaded.");
+        }
+
+        // Run init when DOM is fully loaded
+        window.addEventListener('DOMContentLoaded', init);
+
+    </script>
+</body>
+
+</html>
