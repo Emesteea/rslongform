@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reveal Studio — Long Form Generator</title>
+<style>
+  :root{
+    --panel-bg:#12172A;--panel-border:#232B45;--text:#E5E9F5;--text-dim:#8B93AC;
+    --accent:#3B82F6;--accent-hover:#2563EB;--danger:#EF4444;--success:#22C55E;
+    --input-bg:#0B1120;--input-border:#2A3352;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    background:#05070D;color:var(--text);overflow:hidden;
+  }
+  #app-container{display:flex;height:100vh;width:100vw;}
+
+  /* ============ CONTROL PANEL ============ */
+  #control-panel{
+    width:380px;min-width:320px;flex-shrink:0;background:var(--panel-bg);
+    border-right:1px solid var(--panel-border);overflow-y:auto;padding:18px;
+  }
+  #control-panel::-webkit-scrollbar{width:8px;}
+  #control-panel::-webkit-scrollbar-thumb{background:#2A3352;border-radius:4px;}
+  .panel-section{margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid var(--panel-border);}
+  .panel-section:last-child{border-bottom:none;}
+  .section-label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:10px;}
+  label.field-label{display:block;font-size:12px;color:var(--text-dim);margin:8px 0 4px;}
+  input[type=text],input[type=number],select{
+    width:100%;background:var(--input-bg);border:1px solid var(--input-border);color:var(--text);
+    padding:8px 10px;border-radius:6px;font-size:13px;outline:none;
+  }
+  input[type=text]:focus,input[type=number]:focus,select:focus{border-color:var(--accent);}
+  input[type=range]{width:100%;accent-color:var(--accent);}
+  input[type=color]{width:36px;height:28px;border:1px solid var(--input-border);border-radius:5px;background:none;cursor:pointer;padding:0;}
+  .row{display:flex;gap:8px;align-items:center;}
+  .row-between{display:flex;justify-content:space-between;align-items:center;}
+  .btn{
+    background:var(--input-bg);border:1px solid var(--input-border);color:var(--text);
+    padding:9px 12px;border-radius:6px;font-size:13px;cursor:pointer;text-align:center;transition:.15s;
+  }
+  .btn:hover{border-color:var(--accent);}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+  .btn-primary:hover{background:var(--accent-hover);}
+  .btn-danger{color:var(--danger);}
+  .btn-danger:hover{border-color:var(--danger);}
+  .btn-block{width:100%;}
+  .btn-sm{padding:5px 8px;font-size:11px;}
+  .grid-config-row{display:flex;gap:6px;align-items:center;margin-bottom:6px;font-size:12px;}
+  .grid-config-row span{width:52px;color:var(--text-dim);flex-shrink:0;}
+  .timer-exception-row{display:flex;gap:6px;align-items:center;margin-bottom:6px;}
+  .custom-colors{display:none;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:8px;}
+  .custom-colors.visible{display:grid;}
+  .custom-colors label{font-size:12px;color:var(--text-dim);}
+  .toggle-row{display:flex;align-items:center;gap:8px;margin-top:8px;}
+  .storage-meter{height:6px;background:var(--input-bg);border-radius:3px;overflow:hidden;margin-top:6px;}
+  .storage-meter-fill{height:100%;background:var(--success);transition:.3s;}
+  .storage-meter-fill.warn{background:#F59E0B;}
+  .storage-meter-fill.danger{background:var(--danger);}
+  #storage-text{font-size:11px;color:var(--text-dim);margin-top:4px;}
+  #recent-projects-list{max-height:140px;overflow-y:auto;}
+  .recent-project-item{
+    padding:7px 9px;font-size:12px;border-radius:5px;cursor:pointer;color:var(--text-dim);
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .recent-project-item:hover{background:var(--input-bg);color:var(--text);}
+  .recent-project-item .del-x{opacity:0;font-size:14px;padding:0 4px;}
+  .recent-project-item:hover .del-x{opacity:1;}
+  .recent-project-item .del-x:hover{color:var(--danger);}
+  #banner-area{margin-bottom:12px;}
+  .banner{padding:8px 10px;border-radius:6px;font-size:12px;margin-bottom:6px;}
+  .banner.warn{background:#3F2D0A;color:#FBBF24;border:1px solid #78500F;}
+  .banner.danger{background:#3F0A0A;color:#FCA5A5;border:1px solid #7F1D1D;}
+
+  /* ============ CANVAS WRAPPER ============ */
+  #canvas-wrapper{
+    flex:1;display:flex;align-items:center;justify-content:center;padding:24px;
+    background:#05070D;overflow:hidden;position:relative;
+  }
+  #canvas-frame{
+    width:100%;max-width:1280px;aspect-ratio:16/9;position:relative;border-radius:10px;
+    overflow:hidden;box-shadow:0 0 0 1px #1a2140,0 20px 60px rgba(0,0,0,.5);
+  }
+  .canvas-layer{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;background:var(--bg,#0B1120);color:var(--caption,#FFF);
+  }
+  .canvas-layer.hidden{display:none;}
+
+  /* ---- Setup canvas ---- */
+  #setup-canvas{padding:3% 3% 2%;}
+  #setup-caption{
+    font-size:clamp(16px,3.2vw,34px);font-weight:800;color:var(--caption,#FFF);
+    text-align:center;margin-bottom:2.2%;letter-spacing:-.01em;
+  }
+  #setup-cards-grid{
+    display:grid;gap:var(--card-spacing,14px);width:100%;flex:1;align-content:center;justify-content:center;
+  }
+  .puzzle-card{
+    position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    cursor:pointer;border-radius:8px;overflow:hidden;
+  }
+  .puzzle-card .level-label{
+    font-size:clamp(9px,1vw,13px);font-weight:700;color:var(--level-label,#94A3B8);
+    letter-spacing:.05em;margin-bottom:4px;text-transform:uppercase;
+  }
+  .puzzle-thumb-wrap{
+    width:100%;flex:1;border-radius:6px;overflow:hidden;position:relative;
+    border:var(--puzzle-border-w,3px) solid var(--puzzle-border,#1E293B);background:#0F172A;
+  }
+  .puzzle-thumb-wrap canvas{width:100%;height:100%;display:block;object-fit:cover;}
+  .puzzle-placeholder{
+    width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;
+    border:2px dashed #334155;border-radius:6px;color:#475569;font-size:11px;gap:4px;background:#0F172A;
+  }
+  .puzzle-placeholder .plus-icon{font-size:22px;}
+  .shuffle-btn{
+    position:absolute;bottom:6px;right:6px;width:26px;height:26px;border-radius:50%;
+    background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:13px;
+    display:flex;align-items:center;justify-content:center;opacity:0;transition:.15s;z-index:5;cursor:pointer;
+  }
+  .puzzle-card:hover .shuffle-btn{opacity:1;}
+  .shuffle-btn:hover{background:var(--accent);}
+  .file-input-hidden{display:none;}
+
+  /* ---- Play canvas ---- */
+  #play-canvas{padding:2% 4%;position:relative;}
+  #play-caption{font-size:clamp(14px,2.4vw,26px);font-weight:700;color:var(--caption,#FFF);text-align:center;margin-bottom:1%;}
+  #play-level-indicator{font-size:clamp(11px,1.6vw,17px);color:var(--level-label,#94A3B8);letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-bottom:1.4%;}
+  #play-puzzle-container{
+    width:min(56%,52vh);aspect-ratio:1/1;border:4px solid var(--puzzle-border,#1E293B);border-radius:8px;
+    overflow:hidden;position:relative;box-shadow:0 0 0 0 transparent;transition:box-shadow .3s;
+  }
+  #play-puzzle-container.glow{box-shadow:0 0 40px 6px var(--timer,#38BDF8);}
+  #play-tile-grid{display:grid;width:100%;height:100%;gap:1px;background:var(--grid-gap,#0F172A);}
+  .play-tile{background-size:cover;background-position:center;transition:opacity .12s;}
+  #play-timer{font-size:clamp(20px,3.6vw,40px);font-weight:800;color:var(--timer,#38BDF8);margin-top:1.6%;font-variant-numeric:tabular-nums;}
+  #play-progress-bar-bg{width:min(50%,480px);height:10px;background:var(--progress-bg,#334155);border-radius:5px;margin-top:1%;overflow:hidden;}
+  #play-progress-bar-fill{height:100%;background:var(--progress,#3B82F6);width:0%;border-radius:5px;transition:width .1s linear;}
+  #play-subject-reveal{font-size:clamp(16px,2.8vw,30px);font-weight:800;color:var(--subject,#F1F5F9);margin-top:1.6%;opacity:0;transition:opacity .4s;text-align:center;}
+  #play-subject-reveal.show{opacity:1;}
+  #play-controls-hint{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:14px;font-size:11px;color:rgba(255,255,255,.35);}
+  #pause-overlay{
+    position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;
+    font-size:36px;font-weight:800;letter-spacing:.1em;color:#fff;z-index:20;backdrop-filter:blur(3px);
+  }
+  #pause-overlay.show{display:flex;}
+  #level-card-overlay{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(24px,5vw,52px);font-weight:800;color:var(--caption,#fff);opacity:0;z-index:15;
+    background:var(--bg,#0B1120);transition:opacity .4s;pointer-events:none;
+  }
+  #level-card-overlay.show{opacity:1;}
+
+  /* transitions */
+  .t-enter-fade{animation:tEnterFade .4s cubic-bezier(.4,0,.2,1);}
+  .t-exit-fade{animation:tExitFade .4s cubic-bezier(.4,0,.2,1);}
+  @keyframes tEnterFade{from{opacity:0}to{opacity:1}}
+  @keyframes tExitFade{from{opacity:1}to{opacity:0}}
+  .t-enter-pop{animation:tEnterPop .4s cubic-bezier(.4,0,.2,1);}
+  .t-exit-pop{animation:tExitPop .4s cubic-bezier(.4,0,.2,1);}
+  @keyframes tEnterPop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+  @keyframes tExitPop{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.1)}}
+  .t-enter-slide{animation:tEnterSlide .4s cubic-bezier(.4,0,.2,1);}
+  .t-exit-slide{animation:tExitSlide .4s cubic-bezier(.4,0,.2,1);}
+  @keyframes tEnterSlide{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes tExitSlide{from{opacity:1;transform:translateX(0)}to{opacity:0;transform:translateX(-50px)}}
+  .t-enter-zoom{animation:tEnterZoom .4s cubic-bezier(.4,0,.2,1);}
+  .t-exit-zoom{animation:tExitZoom .4s cubic-bezier(.4,0,.2,1);}
+  @keyframes tEnterZoom{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+  @keyframes tExitZoom{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.5)}}
+
+  /* ---- End canvas ---- */
+  #end-canvas{padding:3%;}
+  #end-caption{font-size:clamp(16px,3vw,30px);font-weight:800;color:var(--caption,#fff);text-align:center;margin-bottom:2%;}
+  #end-cards-grid{display:grid;gap:var(--card-spacing,14px);width:100%;flex:1;align-content:center;justify-content:center;}
+  .end-card{display:flex;flex-direction:column;align-items:center;}
+  .end-card canvas{width:100%;border-radius:6px;border:var(--puzzle-border-w,3px) solid var(--puzzle-border,#1E293B);}
+  .end-card .end-subject{font-size:clamp(8px,.9vw,12px);color:var(--subject,#F1F5F9);margin-top:4px;font-weight:600;text-align:center;}
+
+  @media (max-width:900px){
+    #app-container{flex-direction:column;}
+    #control-panel{width:100%;height:40vh;border-right:none;border-top:1px solid var(--panel-border);order:2;}
+    #canvas-wrapper{order:1;height:60vh;padding:12px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="app-container">
+
+  <!-- ============ CONTROL PANEL ============ -->
+  <div id="control-panel">
+    <div id="banner-area"></div>
+
+    <div class="panel-section">
+      <div class="section-label">Project</div>
+      <label class="field-label">Project Name</label>
+      <input type="text" id="input-project-name" value="Untitled Project">
+    </div>
+
+    <div class="panel-section">
+      <div class="section-label">Levels</div>
+      <label class="field-label">Level Count (2–30)</label>
+      <select id="input-level-count"></select>
+      <div id="grid-config-list" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="panel-section">
+      <div class="section-label">Timer</div>
+      <label class="field-label">Default Timer (seconds)</label>
+      <input type="number" id="input-default-timer" value="15" min="3" max="120">
+      <label class="field-label">Per-Level Exceptions</label>
+      <div id="timer-exceptions-list"></div>
+      <button class="btn btn-sm" id="btn-add-exception" style="margin-top:6px;">+ Add exception</button>
+    </div>
+
+    <div class="panel-section">
+      <div class="section-label">Caption</div>
+      <input type="text" id="input-caption" value="Can You Beat 15 Seconds?">
+    </div>
+
+    <div class="panel-section">
+      <div class="section-label">Transitions</div>
+      <label class="field-label">Freeze Duration</label>
+      <select id="input-freeze-duration">
+        <option value="1">1s</option><option value="2" selected>2s</option>
+        <option value="3">3s</option><option value="4">4s</option><option value="5">5s</option>
+      </select>
+      <label class="field-label">Transition Style</label>
+      <select id="input-transition-style">
+        <option value="fade" selected>Fade</option><option value="pop">Pop</option>
+        <option value="slide">Slide</option><option value="zoom">Zoom</option>
+      </select>
+    </div>
+
+    <div class="panel-section">
+      <div class="section-label">Theme</div>
+      <select id="input-theme-preset">
+        <option value="dark" selected>Dark</option><option value="light">Light</option>
+        <option value="neon">Neon</option><option value="ocean">Ocean</option>
+        <option value="sunset">Sunset</option><option value="custom">Custom</option>
+      </select>
+      <div class="custom-colors" id="custom-colors-box">
+        <label>Background</label><input type="color" id="c-background" value="#0B1120">
+        <label>Caption Text</label><input type="color" id="c-captionText" value="#FFFFFF">
+        <label>Subject Text</label><input type="color" id="c-subjectText" value="#F1F5F9">
+        <label>Timer Text</label><input type="color" id="c-timerText" value="#38BDF8">
+        <label>Level Label</label><input type="color" id="c-levelLabelText" value="#94A3B8">
+        <label>Puzzle Border</label><input type="color" id="c-puzzleBorder" value="#1E293B">
+        <label>Progress Bar</label><input type="color" id="c-progressBar" value="#3B82F6">
+        <label>Progress Bg</label><input type="color" id="c-progressBg" value="#334155">
+        <label>Grid Gap</label><input type="color" id="c-gridGap" value="#0F172A">
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="section-label">Thumbnail Settings</div>
+      <label class="field-label">Title Size: <span id="lbl-title-size">36</span>px</label>
+      <input type="range" id="input-title-size" min="24" max="64" value="36">
+      <label class="field-label">Border Width: <span id="lbl-border-width">3</span>px</label>
+      <input type="range" id="input-border-width" min="0" max="10" value="3">
+      <label class="field-label">Spacing: <span id="lbl-spacing">14</span>px</label>
+      <input type="range" id="input-spacing" min="8" max="24" value="14">
+      <div class="toggle-row">
+        <input type="checkbox" id="input-show-labels" checked>
+        <label for="input-show-labels" style="font-size:12px;color:var(--text-dim);">Show level labels</label>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <button class="btn btn-primary btn-block" id="btn-play" style="margin-bottom:8px;">▶ PLAY</button>
+      <div class="row">
+        <button class="btn" style="flex:1;" id="btn-save">💾 Save</button>
+        <button class="btn" style="flex:1;" id="btn-new">＋ New</button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="row-between"><div class="section-label" style="margin-bottom:0;">Recent Projects</div></div>
+      <div id="recent-projects-list" style="margin-top:8px;"></div>
+      <div class="storage-meter"><div class="storage-meter-fill" id="storage-fill"></div></div>
+      <div id="storage-text">0 KB used</div>
+    </div>
+  </div>
+
+  <!-- ============ CANVAS WRAPPER ============ -->
+  <div id="canvas-wrapper">
+    <div id="canvas-frame">
+
+      <div id="setup-canvas" class="canvas-layer">
+        <div id="setup-caption"></div>
+        <div id="setup-cards-grid"></div>
+      </div>
+
+      <div id="play-canvas" class="canvas-layer hidden">
+        <div id="level-card-overlay"></div>
+        <div id="play-caption"></div>
+        <div id="play-level-indicator"></div>
+        <div id="play-puzzle-container"><div id="play-tile-grid"></div></div>
+        <div id="play-timer">00:15.000</div>
+        <div id="play-progress-bar-bg"><div id="play-progress-bar-fill"></div></div>
+        <div id="play-subject-reveal"></div>
+        <div id="play-controls-hint">Space = Pause/Resume &nbsp;•&nbsp; → = Skip &nbsp;•&nbsp; Esc = Stop</div>
+        <div id="pause-overlay">PAUSED</div>
+      </div>
+
+      <div id="end-canvas" class="canvas-layer hidden">
+        <div id="end-caption"></div>
+        <div id="end-cards-grid"></div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<input type="file" id="file-input-hidden" class="file-input-hidden" accept="image/*">
+
+<script>
+(function(){
+'use strict';
+
+/* ======================================================================
+   1. CONSTANTS & DEFAULTS
+   ====================================================================== */
+const THEME_PRESETS = {
+  dark:   { background:'#0B1120', captionText:'#FFFFFF', subjectText:'#F1F5F9', timerText:'#38BDF8', levelLabelText:'#94A3B8', puzzleBorder:'#1E293B', progressBar:'#3B82F6', progressBg:'#334155', gridGap:'#0F172A' },
+  light:  { background:'#F8F9FC', captionText:'#1E293B', subjectText:'#0F172A', timerText:'#2563EB', levelLabelText:'#64748B', puzzleBorder:'#CBD5E1', progressBar:'#3B82F6', progressBg:'#E2E8F0', gridGap:'#F1F5F9' },
+  neon:   { background:'#0A0A0A', captionText:'#F0E68C', subjectText:'#FFB347', timerText:'#FFD966', levelLabelText:'#E0E0E0', puzzleBorder:'#FF6EC7', progressBar:'#FF6EC7', progressBg:'#2F2F3A', gridGap:'#1A1A2E' },
+  ocean:  { background:'#0C4A6E', captionText:'#E0F2FE', subjectText:'#BAE6FD', timerText:'#38BDF8', levelLabelText:'#7DD3FC', puzzleBorder:'#0369A1', progressBar:'#06B6D4', progressBg:'#075985', gridGap:'#082F49' },
+  sunset: { background:'#1A0A0A', captionText:'#FED7AA', subjectText:'#FB923C', timerText:'#F97316', levelLabelText:'#FDBA74', puzzleBorder:'#9A3412', progressBar:'#EA580C', progressBg:'#431407', gridGap:'#2D0A00' },
+};
+const GRID_SIZE_OPTIONS = [3,4,5,6,7,8,9,10,12,15,18,20];
+const MAX_STORAGE_BYTES = 5 * 1024 * 1024;
+const WARN_STORAGE_BYTES = 4 * 1024 * 1024;
+
+function defaultProject(){
+  return {
+    id: genUUID(), name:'Untitled Project', createdAt:Date.now(), modifiedAt:Date.now(),
+    caption:'Can You Beat 15 Seconds?', defaultTimer:15, timerExceptions:{},
+    freezeDuration:2, transitionStyle:'fade', themePreset:'dark',
+    colors: Object.assign({}, THEME_PRESETS.dark),
+    thumbnail:{ titleSize:36, borderWidth:3, spacing:14, showLevelLabels:true },
+    levels: buildLevels(6, [])
+  };
+}
+function buildLevels(count, existing){
+  const levels = [];
+  for(let i=0;i<count;i++){
+    if(existing[i]){ levels.push(existing[i]); continue; }
+    const gridSize = GRID_SIZE_OPTIONS[Math.min(i, GRID_SIZE_OPTIONS.length-1)];
+    levels.push({
+      index:i, imageData:null, imageFileName:null, gridSize:gridSize,
+      subject:'', shuffleState: createDerangement(gridSize*gridSize), timer:null
+    });
+  }
+  return levels;
+}
+
+/* ======================================================================
+   2. UTILITY FUNCTIONS
+   ====================================================================== */
+function genUUID(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){
+    const r = Math.random()*16|0, v = c==='x'?r:(r&0x3|0x8);
+    return v.toString(16);
+  });
+}
+function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
+function debounce(fn,delay){
+  let t=null;
+  return function(...args){ clearTimeout(t); t=setTimeout(()=>fn.apply(this,args),delay); };
+}
+function formatTime(ms){
+  const s = Math.max(0, ms/1000);
+  const mm = String(Math.floor(s/60)).padStart(2,'0');
+  const ss = String(Math.floor(s%60)).padStart(2,'0');
+  const mmm = String(Math.floor((s*1000)%1000)).padStart(3,'0');
+  return `${mm}:${ss}.${mmm}`;
+}
+function createDerangement(n){
+  const arr = Array.from({length:n},(_,i)=>i);
+  for(let attempt=0; attempt<100; attempt++){
+    for(let i=n-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]] = [arr[j],arr[i]];
+    }
+    let hasFixed=false;
+    for(let i=0;i<n;i++){ if(arr[i]===i){ hasFixed=true; break; } }
+    if(!hasFixed) return arr;
+  }
+  for(let i=0;i<n-1;i+=2){ [arr[i],arr[i+1]] = [arr[i+1],arr[i]]; }
+  return arr;
+}
+
+/* ======================================================================
+   3. STORAGE MANAGER
+   ====================================================================== */
+const StorageManager = {
+  saveProject(project){
+    project.modifiedAt = Date.now();
+    try{
+      localStorage.setItem('rs_lf_project_'+project.id, JSON.stringify(project));
+      const idx = this.getAllProjects().filter(p=>p.id!==project.id);
+      idx.unshift({ id:project.id, name:project.name, modifiedAt:project.modifiedAt, levelCount:project.levels.length });
+      localStorage.setItem('rs_lf_project_index', JSON.stringify(idx.slice(0,20)));
+      localStorage.setItem('rs_lf_active_project_id', project.id);
+      return true;
+    }catch(e){
+      showBanner('danger','Storage full. Delete old projects to save.');
+      return false;
+    }
+  },
+  loadProject(id){
+    const raw = localStorage.getItem('rs_lf_project_'+id);
+    if(!raw) return null;
+    localStorage.setItem('rs_lf_active_project_id', id);
+    return JSON.parse(raw);
+  },
+  deleteProject(id){
+    localStorage.removeItem('rs_lf_project_'+id);
+    const idx = this.getAllProjects().filter(p=>p.id!==id);
+    localStorage.setItem('rs_lf_project_index', JSON.stringify(idx));
+    if(localStorage.getItem('rs_lf_active_project_id')===id){
+      localStorage.removeItem('rs_lf_active_project_id');
+    }
+  },
+  getAllProjects(){
+    try{
+      const raw = localStorage.getItem('rs_lf_project_index');
+      const arr = raw ? JSON.parse(raw) : [];
+      return arr.sort((a,b)=>b.modifiedAt-a.modifiedAt);
+    }catch(e){ return []; }
+  },
+  getStorageUsage(){
+    let used = 0;
+    for(let key in localStorage){
+      if(key.indexOf('rs_lf_')===0){
+        used += (localStorage.getItem(key)||'').length * 2;
+      }
+    }
+    return { used, percentOfLimit: used / MAX_STORAGE_BYTES };
+  }
+};
+
+/* ======================================================================
+   4. GLOBAL APP STATE
+   ====================================================================== */
+let project = null;
+const APP_STATE = {
+  currentPhase:'setup', activeLevelIndex:0, isPaused:false, pauseElapsedAtPause:0,
+  playStartTime:null, cancelPlay:false, skipRequested:false,
+  reconController:null
+};
+
+/* ======================================================================
+   5. THEME ENGINE
+   ====================================================================== */
+function applyTheme(){
+  const colors = project.colors;
+  ['setup-canvas','play-canvas','end-canvas'].forEach(id=>{
+    const el = document.getElementById(id);
+    el.style.setProperty('--bg', colors.background);
+    el.style.setProperty('--caption', colors.captionText);
+    el.style.setProperty('--subject', colors.subjectText);
+    el.style.setProperty('--timer', colors.timerText);
+    el.style.setProperty('--level-label', colors.levelLabelText);
+    el.style.setProperty('--puzzle-border', colors.puzzleBorder);
+    el.style.setProperty('--progress', colors.progressBar);
+    el.style.setProperty('--progress-bg', colors.progressBg);
+    el.style.setProperty('--grid-gap', colors.gridGap);
+    el.style.setProperty('--puzzle-border-w', project.thumbnail.borderWidth+'px');
+    el.style.setProperty('--card-spacing', project.thumbnail.spacing+'px');
+  });
+}
+function setThemePreset(name){
+  project.themePreset = name;
+  if(name!=='custom'){
+    project.colors = Object.assign({}, THEME_PRESETS[name]);
+    syncCustomColorInputs();
+  }
+  document.getElementById('custom-colors-box').classList.toggle('visible', name==='custom');
+  applyTheme();
+  renderSetupCanvas();
+}
+function syncCustomColorInputs(){
+  const c = project.colors;
+  document.getElementById('c-background').value = c.background;
+  document.getElementById('c-captionText').value = c.captionText;
+  document.getElementById('c-subjectText').value = c.subjectText;
+  document.getElementById('c-timerText').value = c.timerText;
+  document.getElementById('c-levelLabelText').value = c.levelLabelText;
+  document.getElementById('c-puzzleBorder').value = c.puzzleBorder;
+  document.getElementById('c-progressBar').value = c.progressBar;
+  document.getElementById('c-progressBg').value = c.progressBg;
+  document.getElementById('c-gridGap').value = c.gridGap;
+}
+
+/* ======================================================================
+   6. LAYOUT ENGINE
+   ====================================================================== */
+function calculateLayout(levelCount){
+  if(levelCount<=3) return {rows:1, cols:levelCount};
+  if(levelCount===4) return {rows:2, cols:2};
+  if(levelCount===5) return {rows:1, cols:5};
+  if(levelCount===6) return {rows:2, cols:3};
+  if(levelCount<=8) return {rows:2, cols:Math.ceil(levelCount/2)};
+  if(levelCount===9) return {rows:3, cols:3};
+  if(levelCount<=12) return {rows:3, cols:Math.ceil(levelCount/3)};
+  if(levelCount<=15) return {rows:3, cols:5};
+  if(levelCount<=20) return {rows:4, cols:5};
+  if(levelCount<=24) return {rows:4, cols:6};
+  return {rows:5, cols:6};
+}
+
+/* ======================================================================
+   7. PUZZLE ENGINE (thumbnail canvas rendering)
+   ====================================================================== */
+const imgCache = {}; // levelIndex -> HTMLImageElement
+
+function loadLevelImage(level, cb){
+  if(!level.imageData){ cb(null); return; }
+  if(imgCache[level.index] && imgCache[level.index].src === level.imageData){
+    cb(imgCache[level.index]); return;
+  }
+  const img = new Image();
+  img.onload = ()=>{ imgCache[level.index]=img; cb(img); };
+  img.onerror = ()=>cb(null);
+  img.src = level.imageData;
+}
+
+// Draws a puzzle thumbnail into a canvas. solved=true draws correct image (end screen).
+function renderPuzzleThumbnail(canvas, img, gridSize, shuffleState, solved){
+  const w = canvas.width, h = canvas.height;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,w,h);
+  if(!img){ return; }
+
+  // draw source image scaled to cover a square, sliced into gridSize x gridSize tiles
+  const tileW = w/gridSize, tileH = h/gridSize;
+  const srcSize = Math.min(img.width, img.height);
+  const srcX0 = (img.width - srcSize)/2, srcY0 = (img.height - srcSize)/2;
+  const srcTile = srcSize/gridSize;
+
+  for(let destIdx=0; destIdx<gridSize*gridSize; destIdx++){
+    const srcIdx = solved ? destIdx : shuffleState[destIdx];
+    const sr = Math.floor(srcIdx/gridSize), sc = srcIdx%gridSize;
+    const dr = Math.floor(destIdx/gridSize), dc = destIdx%gridSize;
+    ctx.drawImage(
+      img,
+      srcX0 + sc*srcTile, srcY0 + sr*srcTile, srcTile, srcTile,
+      dc*tileW, dr*tileH, tileW+0.5, tileH+0.5
+    );
+  }
+  // subtle tile grid lines
+  ctx.strokeStyle = 'rgba(0,0,0,0.15)';
+  ctx.lineWidth = 1;
+  for(let i=1;i<gridSize;i++){
+    ctx.beginPath(); ctx.moveTo(i*tileW,0); ctx.lineTo(i*tileW,h); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i*tileH); ctx.lineTo(w,i*tileH); ctx.stroke();
+  }
+}
+
+/* ======================================================================
+   8. SETUP CANVAS RENDERING
+   ====================================================================== */
+function renderSetupCanvas(){
+  document.getElementById('setup-caption').textContent = project.caption;
+  document.getElementById('setup-caption').style.fontSize = clamp(project.thumbnail.titleSize,24,64)+'px';
+
+  const grid = document.getElementById('setup-cards-grid');
+  grid.innerHTML = '';
+  const {rows, cols} = calculateLayout(project.levels.length);
+  grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+  project.levels.forEach((level)=>{
+    const card = document.createElement('div');
+    card.className = 'puzzle-card';
+    card.dataset.levelIndex = level.index;
+
+    let inner = '';
+    if(project.thumbnail.showLevelLabels){
+      inner += `<div class="level-label">Level ${level.index+1} · ${level.gridSize}×${level.gridSize}</div>`;
+    }
+    grid.appendChild(card);
+    card.innerHTML = inner;
+
+    const thumbWrap = document.createElement('div');
+    thumbWrap.className = 'puzzle-thumb-wrap';
+    card.appendChild(thumbWrap);
+
+    if(level.imageData){
+      const cv = document.createElement('canvas');
+      cv.width = 240; cv.height = 240;
+      thumbWrap.appendChild(cv);
+      loadLevelImage(level, (img)=>{
+        renderPuzzleThumbnail(cv, img, level.gridSize, level.shuffleState, false);
+      });
+      const shuffleBtn = document.createElement('div');
+      shuffleBtn.className = 'shuffle-btn';
+      shuffleBtn.textContent = '🔄';
+      shuffleBtn.title = 'Reshuffle';
+      shuffleBtn.addEventListener('click', (e)=>{
+        e.stopPropagation();
+        level.shuffleState = createDerangement(level.gridSize*level.gridSize);
+        loadLevelImage(level,(img)=>renderPuzzleThumbnail(cv, img, level.gridSize, level.shuffleState, false));
+        scheduleAutoSave();
+      });
+      thumbWrap.appendChild(shuffleBtn);
+    } else {
+      thumbWrap.innerHTML = `<div class="puzzle-placeholder"><div class="plus-icon">＋</div><div>Click to upload</div></div>`;
+    }
+
+    card.addEventListener('click', ()=>{
+      openFilePickerForLevel(level.index);
+    });
+  });
+}
+
+let pendingFileLevelIndex = null;
+function openFilePickerForLevel(levelIndex){
+  pendingFileLevelIndex = levelIndex;
+  document.getElementById('file-input-hidden').click();
+}
+document.getElementById('file-input-hidden').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file || pendingFileLevelIndex===null) return;
+  const levelIndex = pendingFileLevelIndex;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    // compress via canvas to jpeg quality 0.7 to save storage
+    const img = new Image();
+    img.onload = function(){
+      const cv = document.createElement('canvas');
+      const maxDim = 800;
+      const scale = Math.min(1, maxDim/Math.max(img.width,img.height));
+      cv.width = img.width*scale; cv.height = img.height*scale;
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(img,0,0,cv.width,cv.height);
+      const dataUrl = cv.toDataURL('image/jpeg',0.7);
+      const level = project.levels[levelIndex];
+      level.imageData = dataUrl;
+      level.imageFileName = file.name;
+      renderSetupCanvas();
+      scheduleAutoSave();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+  pendingFileLevelIndex = null;
+});
+
+/* ======================================================================
+   9. CONTROL PANEL RENDERING
+   ====================================================================== */
+function initLevelCountSelect(){
+  const sel = document.getElementById('input-level-count');
+  sel.innerHTML = '';
+  for(let i=2;i<=30;i++){
+    const opt = document.createElement('option');
+    opt.value = i; opt.textContent = i+' levels';
+    sel.appendChild(opt);
+  }
+}
+function renderGridConfigList(){
+  const container = document.getElementById('grid-config-list');
+  container.innerHTML = '';
+  project.levels.forEach((level)=>{
+    const row = document.createElement('div');
+    row.className = 'grid-config-row';
+    row.innerHTML = `<span>Lvl ${level.index+1}</span>`;
+    const gridSel = document.createElement('select');
+    GRID_SIZE_OPTIONS.forEach(g=>{
+      const o = document.createElement('option');
+      o.value=g; o.textContent = g+'×'+g;
+      if(g===level.gridSize) o.selected = true;
+      gridSel.appendChild(o);
+    });
+    gridSel.addEventListener('change', ()=>{
+      const n = parseInt(gridSel.value,10);
+      level.gridSize = n;
+      level.shuffleState = createDerangement(n*n);
+      renderSetupCanvas();
+      scheduleAutoSave();
+    });
+    row.appendChild(gridSel);
+    const subjInput = document.createElement('input');
+    subjInput.type='text'; subjInput.placeholder='Subject name';
+    subjInput.value = level.subject || '';
+    subjInput.style.flex='1';
+    subjInput.addEventListener('input', ()=>{ level.subject = subjInput.value; scheduleAutoSave(); });
+    row.appendChild(subjInput);
+    container.appendChild(row);
+  });
+}
+function renderTimerExceptions(){
+  const container = document.getElementById('timer-exceptions-list');
+  container.innerHTML = '';
+  Object.keys(project.timerExceptions).forEach(levelIdx=>{
+    const row = document.createElement('div');
+    row.className = 'timer-exception-row';
+    const label = document.createElement('span');
+    label.style.cssText='font-size:11px;color:var(--text-dim);width:52px;flex-shrink:0;';
+    label.textContent = 'Lvl '+(parseInt(levelIdx,10)+1);
+    row.appendChild(label);
+    const numInput = document.createElement('input');
+    numInput.type='number'; numInput.min=3; numInput.max=120;
+    numInput.value = project.timerExceptions[levelIdx];
+    numInput.style.flex='1';
+    numInput.addEventListener('input', ()=>{
+      project.timerExceptions[levelIdx] = parseInt(numInput.value,10)||15;
+      scheduleAutoSave();
+    });
+    row.appendChild(numInput);
+    const rmBtn = document.createElement('button');
+    rmBtn.className='btn btn-sm btn-danger';
+    rmBtn.textContent='✕';
+    rmBtn.addEventListener('click', ()=>{
+      delete project.timerExceptions[levelIdx];
+      renderTimerExceptions();
+      scheduleAutoSave();
+    });
+    row.appendChild(rmBtn);
+    container.appendChild(row);
+  });
+}
+document.getElementById('btn-add-exception').addEventListener('click', ()=>{
+  // find first level index without an exception
+  for(let i=0;i<project.levels.length;i++){
+    if(!(i in project.timerExceptions)){
+      project.timerExceptions[i] = project.defaultTimer;
+      renderTimerExceptions();
+      scheduleAutoSave();
+      return;
+    }
+  }
+  showBanner('warn','All levels already have exceptions.');
+});
+
+function renderRecentProjects(){
+  const list = document.getElementById('recent-projects-list');
+  const all = StorageManager.getAllProjects();
+  list.innerHTML = '';
+  if(all.length===0){
+    list.innerHTML = '<div style="font-size:11px;color:var(--text-dim);padding:6px 0;">No saved projects yet.</div>';
+  }
+  all.slice(0,5).forEach(p=>{
+    const item = document.createElement('div');
+    item.className='recent-project-item';
+    item.innerHTML = `<span>${escapeHtml(p.name)} · ${p.levelCount}L</span><span class="del-x">✕</span>`;
+    item.addEventListener('click',(e)=>{
+      if(e.target.classList.contains('del-x')){
+        StorageManager.deleteProject(p.id);
+        renderRecentProjects();
+        return;
+      }
+      const loaded = StorageManager.loadProject(p.id);
+      if(loaded){ project = loaded; hydrateControlPanel(); renderSetupCanvas(); applyTheme(); }
+    });
+    list.appendChild(item);
+  });
+  updateStorageMeter();
+}
+function updateStorageMeter(){
+  const {used, percentOfLimit} = StorageManager.getStorageUsage();
+  const fill = document.getElementById('storage-fill');
+  fill.style.width = clamp(percentOfLimit*100,0,100)+'%';
+  fill.className = 'storage-meter-fill' + (percentOfLimit>0.8?' danger':percentOfLimit>0.6?' warn':'');
+  document.getElementById('storage-text').textContent = (used/1024).toFixed(0)+' KB used of 5000 KB limit';
+}
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+function showBanner(type,msg){
+  const area = document.getElementById('banner-area');
+  const b = document.createElement('div');
+  b.className = 'banner '+type;
+  b.textContent = msg;
+  area.appendChild(b);
+  setTimeout(()=>b.remove(), 5000);
+}
+
+function hydrateControlPanel(){
+  document.getElementById('input-project-name').value = project.name;
+  document.getElementById('input-level-count').value = project.levels.length;
+  document.getElementById('input-default-timer').value = project.defaultTimer;
+  document.getElementById('input-caption').value = project.caption;
+  document.getElementById('input-freeze-duration').value = project.freezeDuration;
+  document.getElementById('input-transition-style').value = project.transitionStyle;
+  document.getElementById('input-theme-preset').value = project.themePreset;
+  document.getElementById('custom-colors-box').classList.toggle('visible', project.themePreset==='custom');
+  syncCustomColorInputs();
+  document.getElementById('input-title-size').value = project.thumbnail.titleSize;
+  document.getElementById('lbl-title-size').textContent = project.thumbnail.titleSize;
+  document.getElementById('input-border-width').value = project.thumbnail.borderWidth;
+  document.getElementById('lbl-border-width').textContent = project.thumbnail.borderWidth;
+  document.getElementById('input-spacing').value = project.thumbnail.spacing;
+  document.getElementById('lbl-spacing').textContent = project.thumbnail.spacing;
+  document.getElementById('input-show-labels').checked = project.thumbnail.showLevelLabels;
+  renderGridConfigList();
+  renderTimerExceptions();
+  renderRecentProjects();
+}
+
+/* ======================================================================
+   10. EVENT WIRING — CONTROL PANEL
+   ====================================================================== */
+document.getElementById('input-project-name').addEventListener('input', function(){
+  project.name = this.value; scheduleAutoSave();
+});
+document.getElementById('input-level-count').addEventListener('change', function(){
+  const n = parseInt(this.value,10);
+  project.levels = buildLevels(n, project.levels);
+  renderGridConfigList(); renderSetupCanvas(); scheduleAutoSave();
+});
+document.getElementById('input-default-timer').addEventListener('input', function(){
+  project.defaultTimer = clamp(parseInt(this.value,10)||15,3,120); scheduleAutoSave();
+});
+document.getElementById('input-caption').addEventListener('input', function(){
+  project.caption = this.value; renderSetupCanvas(); scheduleAutoSave();
+});
+document.getElementById('input-freeze-duration').addEventListener('change', function(){
+  project.freezeDuration = parseInt(this.value,10); scheduleAutoSave();
+});
+document.getElementById('input-transition-style').addEventListener('change', function(){
+  project.transitionStyle = this.value; scheduleAutoSave();
+});
+document.getElementById('input-theme-preset').addEventListener('change', function(){
+  setThemePreset(this.value); scheduleAutoSave();
+});
+['background','captionText','subjectText','timerText','levelLabelText','puzzleBorder','progressBar','progressBg','gridGap'].forEach(key=>{
+  document.getElementById('c-'+key).addEventListener('input', function(){
+    project.colors[key] = this.value;
+    applyTheme(); scheduleAutoSave();
+  });
+});
+document.getElementById('input-title-size').addEventListener('input', function(){
+  project.thumbnail.titleSize = parseInt(this.value,10);
+  document.getElementById('lbl-title-size').textContent = this.value;
+  renderSetupCanvas(); scheduleAutoSave();
+});
+document.getElementById('input-border-width').addEventListener('input', function(){
+  project.thumbnail.borderWidth = parseInt(this.value,10);
+  document.getElementById('lbl-border-width').textContent = this.value;
+  applyTheme(); scheduleAutoSave();
+});
+document.getElementById('input-spacing').addEventListener('input', function(){
+  project.thumbnail.spacing = parseInt(this.value,10);
+  document.getElementById('lbl-spacing').textContent = this.value;
+  applyTheme(); scheduleAutoSave();
+});
+document.getElementById('input-show-labels').addEventListener('change', function(){
+  project.thumbnail.showLevelLabels = this.checked;
+  renderSetupCanvas(); scheduleAutoSave();
+});
+document.getElementById('btn-save').addEventListener('click', ()=>{
+  if(StorageManager.saveProject(project)){
+    showBanner('warn','Project saved.');
+    renderRecentProjects();
+  }
+});
+document.getElementById('btn-new').addEventListener('click', ()=>{
+  if(confirm('Start a new project? Unsaved changes will be lost unless you saved.')){
+    project = defaultProject();
+    hydrateControlPanel(); renderSetupCanvas(); applyTheme();
+  }
+});
+const scheduleAutoSave = debounce(()=>{ StorageManager.saveProject(project); updateStorageMeter(); }, 800);
+
+/* ======================================================================
+   11. VALIDATION
+   ====================================================================== */
+function validateForPlay(){
+  for(const level of project.levels){
+    if(!level.imageData){
+      showBanner('danger','Please upload images for all levels before playing.');
+      return false;
+    }
+  }
+  for(const level of project.levels){
+    if(!level.subject || !level.subject.trim()){
+      showBanner('danger','Please enter subject names for all levels.');
+      return false;
+    }
+  }
+  return true;
+}
+
+/* ======================================================================
+   12. PLAY SEQUENCE ENGINE
+   ====================================================================== */
+function switchPhase(phase){
+  APP_STATE.currentPhase = phase;
+  document.getElementById('setup-canvas').classList.toggle('hidden', phase!=='setup');
+  document.getElementById('play-canvas').classList.toggle('hidden', phase!=='play');
+  document.getElementById('end-canvas').classList.toggle('hidden', phase!=='end');
+}
+
+document.getElementById('btn-play').addEventListener('click', startPlaySequence);
+
+async function startPlaySequence(){
+  if(!validateForPlay()) return;
+  APP_STATE.cancelPlay = false;
+  switchPhase('play');
+  document.getElementById('play-caption').textContent = project.caption;
+
+  for(let i=0;i<project.levels.length;i++){
+    if(APP_STATE.cancelPlay) break;
+    APP_STATE.activeLevelIndex = i;
+    await playLevel(project.levels[i], i, project.levels.length);
+  }
+  if(!APP_STATE.cancelPlay){
+    showEndScreen();
+  }
+}
+
+function playLevel(level, index, total){
+  return new Promise((resolve)=>{
+    const container = document.getElementById('play-puzzle-container');
+    const overlay = document.getElementById('level-card-overlay');
+    const subjectReveal = document.getElementById('play-subject-reveal');
+    subjectReveal.classList.remove('show');
+    subjectReveal.textContent = '';
+    container.classList.remove('glow');
+    document.getElementById('play-level-indicator').textContent = `LEVEL ${index+1} / ${total}`;
+
+    // Level card appear (0.5s)
+    overlay.textContent = `LEVEL ${index+1}`;
+    overlay.classList.add('show');
+
+    loadLevelImage(level, (img)=>{
+      renderPlayPuzzle(img, level.gridSize, level.shuffleState);
+
+      setTimeout(()=>{
+        if(APP_STATE.cancelPlay){ resolve(); return; }
+        overlay.classList.remove('show');
+        const timerDuration = (level.timer!=null ? level.timer :
+          (project.timerExceptions[index]!=null ? project.timerExceptions[index] : project.defaultTimer)) * 1000;
+
+        runReconstruction(level, timerDuration, ()=>{
+          if(APP_STATE.cancelPlay){ resolve(); return; }
+          container.classList.add('glow');
+          subjectReveal.textContent = level.subject;
+          subjectReveal.classList.add('show');
+
+          const freezeMs = project.freezeDuration*1000;
+          waitCancellable(freezeMs).then(()=>{
+            if(APP_STATE.cancelPlay){ resolve(); return; }
+            transitionOut(project.transitionStyle, ()=>{ resolve(); });
+          });
+        });
+      }, 500);
+    });
+  });
+}
+
+function waitCancellable(ms){
+  return new Promise(res=>{
+    const start = performance.now();
+    function tick(){
+      if(APP_STATE.cancelPlay || APP_STATE.skipRequested){ res(); return; }
+      if(APP_STATE.isPaused){ requestAnimationFrame(tick); return; }
+      if(performance.now()-start >= ms){ res(); return; }
+      requestAnimationFrame(tick);
+    }
+    tick();
+  });
+}
+
+function transitionOut(style, cb){
+  const container = document.getElementById('play-puzzle-container');
+  container.classList.add('t-exit-'+style);
+  setTimeout(()=>{
+    container.classList.remove('t-exit-'+style);
+    container.classList.add('t-enter-'+style);
+    setTimeout(()=>{ container.classList.remove('t-enter-'+style); cb(); }, 400);
+  }, 400);
+}
+
+function renderPlayPuzzle(img, gridSize, shuffleState){
+  const grid = document.getElementById('play-tile-grid');
+  grid.innerHTML = '';
+  grid.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+  grid.style.gridTemplateRows = `repeat(${gridSize}, 1fr)`;
+  APP_STATE.currentTiles = shuffleState.slice();
+
+  if(!img){ return; }
+  const srcSize = Math.min(img.width, img.height);
+  const srcX0 = (img.width-srcSize)/2, srcY0=(img.height-srcSize)/2;
+  const srcTile = srcSize/gridSize;
+
+  // create a data-url per source tile once, reused across positions
+  const tileImgs = [];
+  const cv = document.createElement('canvas');
+  cv.width = srcTile; cv.height = srcTile;
+  const ctx = cv.getContext('2d');
+  for(let s=0;s<gridSize*gridSize;s++){
+    const sr = Math.floor(s/gridSize), sc = s%gridSize;
+    ctx.clearRect(0,0,srcTile,srcTile);
+    ctx.drawImage(img, srcX0+sc*srcTile, srcY0+sr*srcTile, srcTile, srcTile, 0,0,srcTile,srcTile);
+    tileImgs.push(cv.toDataURL('image/jpeg',0.85));
+  }
+
+  for(let destIdx=0; destIdx<gridSize*gridSize; destIdx++){
+    const div = document.createElement('div');
+    div.className='play-tile';
+    div.dataset.dest = destIdx;
+    const srcIdx = APP_STATE.currentTiles[destIdx];
+    div.style.backgroundImage = `url(${tileImgs[srcIdx]})`;
+    grid.appendChild(div);
+  }
+  window.__tileImgs = tileImgs; // used by reconstruction updates
+}
+
+function updateTileDisplay(destIdx, srcIdx){
+  const grid = document.getElementById('play-tile-grid');
+  const tile = grid.querySelector(`[data-dest="${destIdx}"]`);
+  if(tile && window.__tileImgs){ tile.style.backgroundImage = `url(${window.__tileImgs[srcIdx]})`; }
+}
+
+/* ---- Time-driven reconstruction engine ---- */
+function runReconstruction(level, totalDurationMs, onComplete){
+  const totalTiles = level.gridSize*level.gridSize;
+  let tiles = APP_STATE.currentTiles.slice();
+  const startTime = performance.now();
+  let pausedAccum = 0;
+  let completed = false;
+  APP_STATE.skipRequested = false;
+
+  function getMisplaced(){
+    const m = [];
+    for(let i=0;i<tiles.length;i++){ if(tiles[i]!==i) m.push(i); }
+    return m;
+  }
+
+  function updateTimerUI(elapsedMs){
+    const remaining = Math.max(0, totalDurationMs - elapsedMs);
+    document.getElementById('play-timer').textContent = formatTime(remaining);
+    const pct = clamp(100 - (remaining/totalDurationMs)*100, 0, 100);
+    document.getElementById('play-progress-bar-fill').style.width = pct+'%';
+  }
+
+  function finishAll(){
+    if(completed) return;
+    completed = true;
+    tiles.forEach((v,i)=>{ if(v!==i){ tiles[i]=i; updateTileDisplay(i,i); } });
+    document.getElementById('play-progress-bar-fill').style.width='100%';
+    document.getElementById('play-timer').textContent = formatTime(0);
+    onComplete();
+  }
+
+  function step(){
+    if(APP_STATE.cancelPlay) return;
+    if(APP_STATE.isPaused){ requestAnimationFrame(step); return; }
+    if(APP_STATE.skipRequested){ finishAll(); return; }
+
+    const now = performance.now();
+    const elapsed = (now - startTime - pausedAccum);
+    updateTimerUI(elapsed);
+
+    const misplaced = getMisplaced();
+    if(misplaced.length===0 || elapsed>=totalDurationMs){ finishAll(); return; }
+
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+
+  // Separate setTimeout chain drives actual tile swaps (per spec: precise scheduled swaps, not interval)
+  function scheduleNextSwap(){
+    if(APP_STATE.cancelPlay || completed) return;
+    if(APP_STATE.skipRequested){ finishAll(); return; }
+    if(APP_STATE.isPaused){ setTimeout(scheduleNextSwap, 60); return; }
+
+    const elapsed = performance.now() - startTime - pausedAccum;
+    const remaining = totalDurationMs - elapsed;
+    const misplaced = getMisplaced();
+    if(misplaced.length===0 || remaining<=0){ finishAll(); return; }
+
+    const idealDelay = remaining / misplaced.length;
+    const jitter = (Math.random()-0.5)*0.6*idealDelay;
+    const nextDelay = clamp(idealDelay+jitter, 30, 500);
+
+    setTimeout(()=>{
+      if(APP_STATE.cancelPlay || completed) return;
+      if(APP_STATE.isPaused){ scheduleNextSwap(); return; }
+      const stillMisplaced = getMisplaced();
+      if(stillMisplaced.length===0){ finishAll(); return; }
+      const pickIdx = stillMisplaced[Math.floor(Math.random()*stillMisplaced.length)];
+      const correctSrc = pickIdx; // value that belongs at this destination
+      // find where correctSrc currently sits, swap it into place
+      const currentPos = tiles.indexOf(correctSrc);
+      if(currentPos!==-1 && currentPos!==pickIdx){
+        const tmp = tiles[pickIdx];
+        tiles[pickIdx] = tiles[currentPos];
+        tiles[currentPos] = tmp;
+        updateTileDisplay(pickIdx, tiles[pickIdx]);
+        updateTileDisplay(currentPos, tiles[currentPos]);
+      } else if(tiles[pickIdx]!==pickIdx){
+        tiles[pickIdx] = pickIdx;
+        updateTileDisplay(pickIdx, pickIdx);
+      }
+      scheduleNextSwap();
+    }, nextDelay);
+  }
+  scheduleNextSwap();
+}
+
+/* ======================================================================
+   13. PAUSE / SKIP / STOP CONTROLS
+   ====================================================================== */
+let pauseStartedAt = null;
+function togglePause(){
+  if(APP_STATE.currentPhase!=='play') return;
+  APP_STATE.isPaused = !APP_STATE.isPaused;
+  document.getElementById('pause-overlay').classList.toggle('show', APP_STATE.isPaused);
+}
+function skipCurrentLevel(){
+  if(APP_STATE.currentPhase!=='play') return;
+  APP_STATE.skipRequested = true;
+}
+function stopPlay(){
+  APP_STATE.cancelPlay = true;
+  APP_STATE.isPaused = false;
+  document.getElementById('pause-overlay').classList.remove('show');
+  switchPhase('setup');
+  renderSetupCanvas();
+}
+
+document.addEventListener('keydown', function(e){
+  const tag = (e.target.tagName||'').toLowerCase();
+  if(tag==='input' || tag==='select' || tag==='textarea') return;
+
+  if(APP_STATE.currentPhase==='setup'){
+    if(e.key==='Enter'){ e.preventDefault(); startPlaySequence(); }
+    if(e.ctrlKey && e.key.toLowerCase()==='s'){ e.preventDefault(); StorageManager.saveProject(project); showBanner('warn','Project saved.'); renderRecentProjects(); }
+    if(e.ctrlKey && e.key.toLowerCase()==='n'){ e.preventDefault(); document.getElementById('btn-new').click(); }
+  } else if(APP_STATE.currentPhase==='play'){
+    if(e.key===' '){ e.preventDefault(); togglePause(); }
+    if(e.key==='ArrowRight'){ e.preventDefault(); skipCurrentLevel(); }
+    if(e.key==='Escape'){ e.preventDefault(); stopPlay(); }
+  }
+});
+
+window.addEventListener('beforeunload', function(e){
+  if(APP_STATE.currentPhase==='play'){
+    e.preventDefault(); e.returnValue='';
+  }
+});
+
+/* ======================================================================
+   14. END SCREEN
+   ====================================================================== */
+function showEndScreen(){
+  switchPhase('end');
+  document.getElementById('end-caption').textContent = project.caption;
+  const grid = document.getElementById('end-cards-grid');
+  grid.innerHTML = '';
+  const {rows, cols} = calculateLayout(project.levels.length);
+  grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+
+  project.levels.forEach(level=>{
+    const card = document.createElement('div');
+    card.className='end-card';
+    const cv = document.createElement('canvas');
+    cv.width=240; cv.height=240;
+    card.appendChild(cv);
+    const label = document.createElement('div');
+    label.className='end-subject';
+    label.textContent = level.subject;
+    card.appendChild(label);
+    grid.appendChild(card);
+    loadLevelImage(level,(img)=>renderPuzzleThumbnail(cv, img, level.gridSize, level.shuffleState, true));
+  });
+}
+document.getElementById('end-canvas').addEventListener('dblclick', ()=>{
+  switchPhase('setup'); renderSetupCanvas();
+});
+
+/* ======================================================================
+   15. INITIALIZATION
+   ====================================================================== */
+function init(){
+  initLevelCountSelect();
+  const activeId = localStorage.getItem('rs_lf_active_project_id');
+  let loaded = null;
+  if(activeId){ loaded = StorageManager.loadProject(activeId); }
+  project = loaded || defaultProject();
+  hydrateControlPanel();
+  applyTheme();
+  renderSetupCanvas();
+  updateStorageMeter();
+
+  const usage = StorageManager.getStorageUsage();
+  if(usage.used > WARN_STORAGE_BYTES) showBanner('warn','Storage usage is high — consider deleting old projects.');
+}
+init();
+
+})();
+</script>
+</body>
+</html>
