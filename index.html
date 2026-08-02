@@ -1,2022 +1,1845 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Reveal Studio — Long Form Generator</title>
-  <style>
-    /* ============================================================
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Reveal Studio — Long Form Generator</title>
+    <style>
+        /* ============================================================
        REVEAL STUDIO — LONG FORM GENERATOR
-       SESSION 2: SETUP PHASE — LEVEL MANAGEMENT
-       CSS DESIGN SYSTEM (extended from Session 1)
+       SESSION 3: PLAY PHASE ENGINE
+       CSS DESIGN SYSTEM (extended from Session 2)
        ============================================================ */
 
-    /* === RESET & BASE === */
-    *, *::before, *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    :root {
-      --bg: #0B1120;
-      --caption: #FFFFFF;
-      --subject: #F1F5F9;
-      --timer: #38BDF8;
-      --level-label: #94A3B8;
-      --puzzle-border: #1E293B;
-      --progress: #3B82F6;
-      --progress-bg: #334155;
-      --grid-gap: #0F172A;
-      --panel-bg: #111827;
-      --panel-text: #E2E8F0;
-      --panel-secondary: #94A3B8;
-      --border-color: #1E293B;
-      --accent: #3B82F6;
-      --accent-hover: #60A5FA;
-      --input-bg: #1E293B;
-      --input-border: #334155;
-      --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-      --canvas-radius: 16px;
-      --control-radius: 14px;
-      --panel-width: 380px;
-      --transition-speed: 0.2s;
-      color-scheme: dark;
-    }
+        :root {
+            --bg: #0B1120;
+            --caption: #FFFFFF;
+            --subject: #F1F5F9;
+            --timer: #38BDF8;
+            --level-label: #94A3B8;
+            --puzzle-border: #1E293B;
+            --progress: #3B82F6;
+            --progress-bg: #334155;
+            --grid-gap: #0F172A;
+            --panel-bg: #111827;
+            --panel-text: #E2E8F0;
+            --panel-secondary: #94A3B8;
+            --border-color: #1E293B;
+            --accent: #3B82F6;
+            --accent-hover: #60A5FA;
+            --input-bg: #1E293B;
+            --input-border: #334155;
+            --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+            --canvas-radius: 16px;
+            --control-radius: 14px;
+            --panel-width: 380px;
+            --transition-speed: 0.2s;
+            color-scheme: dark;
+        }
 
-    html, body {
-      height: 100%;
-      font-family: var(--font-sans);
-      background: #0A0A0F;
-      color: var(--panel-text);
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
+        html,
+        body {
+            height: 100%;
+            font-family: var(--font-sans);
+            background: #0A0A0F;
+            color: var(--panel-text);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
 
-    body {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow: hidden;
-    }
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow: hidden;
+        }
 
-    /* === MAIN APP CONTAINER === */
-    #app-container {
-      display: flex;
-      gap: 20px;
-      width: 100%;
-      max-width: 1600px;
-      height: calc(100vh - 32px);
-      max-height: 900px;
-      align-items: stretch;
-    }
+        #app-container {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 1600px;
+            height: calc(100vh - 32px);
+            max-height: 900px;
+            align-items: stretch;
+        }
 
-    /* === CONTROL PANEL === */
-    #control-panel {
-      width: var(--panel-width);
-      min-width: 340px;
-      background: var(--panel-bg);
-      border-radius: var(--control-radius);
-      border: 1px solid var(--border-color);
-      padding: 20px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      overflow-y: auto;
-      overflow-x: hidden;
-      flex-shrink: 0;
-      scroll-behavior: smooth;
-    }
+        #control-panel {
+            width: var(--panel-width);
+            min-width: 340px;
+            background: var(--panel-bg);
+            border-radius: var(--control-radius);
+            border: 1px solid var(--border-color);
+            padding: 20px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            flex-shrink: 0;
+            scroll-behavior: smooth;
+        }
 
-    #control-panel::-webkit-scrollbar {
-      width: 5px;
-    }
-    #control-panel::-webkit-scrollbar-thumb {
-      background: var(--border-color);
-      border-radius: 10px;
-    }
+        #control-panel::-webkit-scrollbar {
+            width: 5px;
+        }
 
-    .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border-color);
-    }
-    .panel-header h2 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-      background: linear-gradient(135deg, var(--accent), #8B5CF6);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .panel-header .version {
-      font-size: 0.7rem;
-      color: var(--panel-secondary);
-      font-weight: 500;
-    }
+        #control-panel::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 10px;
+        }
 
-    .section-label {
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--panel-secondary);
-      margin-bottom: 2px;
-    }
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-color);
+        }
 
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .form-group label {
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--panel-secondary);
-      letter-spacing: 0.3px;
-    }
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      background: var(--input-bg);
-      border: 1px solid var(--input-border);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-family: var(--font-sans);
-      font-size: 0.85rem;
-      color: var(--panel-text);
-      transition: border-color var(--transition-speed), box-shadow var(--transition-speed);
-      outline: none;
-      width: 100%;
-    }
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
-    }
-    .form-group textarea {
-      resize: vertical;
-      min-height: 50px;
-    }
-    select {
-      cursor: pointer;
-      appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394A3B8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 10px center;
-      padding-right: 30px;
-    }
+        .panel-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, var(--accent), #8B5CF6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
 
-    .row {
-      display: flex;
-      gap: 10px;
-    }
-    .row > .form-group {
-      flex: 1;
-    }
+        .panel-header .version {
+            font-size: 0.7rem;
+            color: var(--panel-secondary);
+            font-weight: 500;
+        }
 
-    /* === GRID CONFIG LIST === */
-    #grid-config-list {
-      max-height: 220px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    #grid-config-list::-webkit-scrollbar {
-      width: 4px;
-    }
-    #grid-config-list::-webkit-scrollbar-thumb {
-      background: var(--border-color);
-      border-radius: 8px;
-    }
-    .grid-config-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 0;
-    }
-    .grid-config-row .level-num {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--panel-secondary);
-      min-width: 28px;
-    }
-    .grid-config-row select {
-      width: 70px;
-      flex-shrink: 0;
-      font-size: 0.78rem;
-      padding: 5px 22px 5px 8px;
-    }
-    .grid-config-row input {
-      flex: 1;
-      font-size: 0.78rem;
-      padding: 5px 8px;
-      min-width: 80px;
-    }
+        .section-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--panel-secondary);
+            margin-bottom: 2px;
+        }
 
-    /* === BUTTONS === */
-    button {
-      font-family: var(--font-sans);
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 9px 16px;
-      border-radius: 10px;
-      border: none;
-      cursor: pointer;
-      transition: all var(--transition-speed);
-      letter-spacing: 0.2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-    }
-    button:active {
-      transform: scale(0.97);
-    }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #3B82F6, #6366F1);
-      color: #FFFFFF;
-      font-weight: 700;
-      padding: 11px 22px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-    }
-    .btn-primary:hover {
-      filter: brightness(1.12);
-      box-shadow: 0 4px 18px rgba(59, 130, 246, 0.35);
-    }
+        .form-group label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--panel-secondary);
+            letter-spacing: 0.3px;
+        }
 
-    .btn-secondary {
-      background: var(--input-bg);
-      color: var(--panel-text);
-      border: 1px solid var(--border-color);
-    }
-    .btn-secondary:hover {
-      background: var(--border-color);
-    }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            color: var(--panel-text);
+            transition: border-color var(--transition-speed), box-shadow var(--transition-speed);
+            outline: none;
+            width: 100%;
+        }
 
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.15);
-      color: #EF4444;
-      border: 1px solid rgba(239, 68, 68, 0.3);
-    }
-    .btn-danger:hover {
-      background: rgba(239, 68, 68, 0.25);
-    }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
 
-    .action-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394A3B8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 30px;
+        }
 
-    /* === CANVAS WRAPPER === */
-    #canvas-wrapper {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      min-width: 0;
-    }
+        .row {
+            display: flex;
+            gap: 10px;
+        }
 
-    .canvas-base {
-      width: 100%;
-      max-width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: var(--canvas-radius);
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      overflow: hidden;
-      transition: opacity 0.4s ease;
-      background: var(--bg);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
-    }
+        .row>.form-group {
+            flex: 1;
+        }
 
-    #setup-canvas {
-      opacity: 1;
-      pointer-events: all;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 4% 5%;
-    }
+        #grid-config-list {
+            max-height: 220px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
 
-    #play-canvas {
-      opacity: 0;
-      pointer-events: none;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 4% 5%;
-    }
+        #grid-config-list::-webkit-scrollbar {
+            width: 4px;
+        }
 
-    #end-canvas {
-      opacity: 0;
-      pointer-events: none;
-      z-index: 3;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 4% 5%;
-    }
+        #grid-config-list::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 8px;
+        }
 
-    .showing-setup #setup-canvas { opacity: 1; pointer-events: all; }
-    .showing-setup #play-canvas { opacity: 0; pointer-events: none; }
-    .showing-setup #end-canvas { opacity: 0; pointer-events: none; }
+        .grid-config-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 0;
+        }
 
-    .showing-play #setup-canvas { opacity: 0; pointer-events: none; }
-    .showing-play #play-canvas { opacity: 1; pointer-events: all; }
-    .showing-play #end-canvas { opacity: 0; pointer-events: none; }
+        .grid-config-row .level-num {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--panel-secondary);
+            min-width: 28px;
+        }
 
-    .showing-end #setup-canvas { opacity: 0; pointer-events: none; }
-    .showing-end #play-canvas { opacity: 0; pointer-events: none; }
-    .showing-end #end-canvas { opacity: 1; pointer-events: all; }
+        .grid-config-row select {
+            width: 70px;
+            flex-shrink: 0;
+            font-size: 0.78rem;
+            padding: 5px 22px 5px 8px;
+        }
 
-    /* === CAPTION OVERLAY === */
-    .caption-overlay {
-      font-weight: 800;
-      text-align: center;
-      color: var(--caption);
-      letter-spacing: -0.5px;
-      line-height: 1.15;
-      width: 90%;
-      transition: font-size 0.25s ease;
-      flex-shrink: 0;
-    }
+        .grid-config-row input {
+            flex: 1;
+            font-size: 0.78rem;
+            padding: 5px 8px;
+            min-width: 80px;
+        }
 
-    /* === PUZZLE CARDS CONTAINER (SETUP CANVAS) === */
-    #puzzle-cards-container {
-      display: grid;
-      gap: var(--spacing, 14px);
-      width: 92%;
-      flex: 1;
-      align-content: center;
-      justify-content: center;
-    }
+        button {
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-speed);
+            letter-spacing: 0.2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
 
-    /* === PUZZLE CARD STYLES === */
-    .puzzle-card {
-      position: relative;
-      border-radius: 8px;
-      overflow: hidden;
-      cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-      border: var(--thumbnail-border, 3px) solid var(--puzzle-border);
-      background: rgba(255, 255, 255, 0.02);
-      aspect-ratio: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-    .puzzle-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
-      border-color: var(--accent);
-    }
-    .puzzle-card.has-image {
-      border-style: solid;
-    }
-    .puzzle-card.no-image {
-      border-style: dashed;
-    }
-    .puzzle-card canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      object-fit: contain;
-    }
-    .puzzle-card .card-placeholder {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      color: var(--level-label);
-      font-size: 0.7rem;
-      text-align: center;
-      padding: 8px;
-    }
-    .puzzle-card .card-placeholder .icon {
-      font-size: 1.5rem;
-    }
+        button:active {
+            transform: scale(0.97);
+        }
 
-    /* Level label on card */
-    .puzzle-card .card-level-label {
-      position: absolute;
-      top: 4px;
-      left: 6px;
-      font-size: 0.6rem;
-      font-weight: 700;
-      color: var(--level-label);
-      background: rgba(0, 0, 0, 0.5);
-      padding: 2px 6px;
-      border-radius: 4px;
-      letter-spacing: 0.4px;
-      pointer-events: none;
-      transition: opacity 0.2s;
-    }
+        .btn-primary {
+            background: linear-gradient(135deg, #3B82F6, #6366F1);
+            color: #FFFFFF;
+            font-weight: 700;
+            padding: 11px 22px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            animation: subtle-pulse 3s ease-in-out infinite;
+        }
 
-    /* Shuffle button (hover reveal) */
-    .puzzle-card .shuffle-btn {
-      position: absolute;
-      bottom: 6px;
-      right: 6px;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.65);
-      color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      cursor: pointer;
-      font-size: 0.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      backdrop-filter: blur(4px);
-      z-index: 5;
-    }
-    .puzzle-card:hover .shuffle-btn {
-      opacity: 1;
-    }
-    .puzzle-card .shuffle-btn:hover {
-      transform: scale(1.1);
-      background: rgba(0, 0, 0, 0.85);
-    }
-    .puzzle-card.no-image .shuffle-btn {
-      display: none;
-    }
+        .btn-primary:hover {
+            filter: brightness(1.12);
+            box-shadow: 0 4px 18px rgba(59, 130, 246, 0.35);
+        }
 
-    /* === EMPTY STATE === */
-    .empty-state {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      color: var(--panel-secondary);
-      text-align: center;
-      height: 100%;
-      opacity: 0.7;
-    }
-    .empty-state .icon {
-      font-size: 3rem;
-    }
-    .empty-state .message {
-      font-size: 0.9rem;
-      font-weight: 500;
-    }
-    .empty-state .hint {
-      font-size: 0.75rem;
-      color: var(--level-label);
-    }
+        @keyframes subtle-pulse {
 
-    /* === PLAY CANVAS ELEMENTS === */
-    #play-level-label {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--level-label);
-      letter-spacing: 0.5px;
-      margin-bottom: 6px;
-    }
-    #play-puzzle-container {
-      width: 70%;
-      aspect-ratio: 1;
-      display: grid;
-      gap: 2px;
-      border-radius: 8px;
-      overflow: hidden;
-    }
-    #play-timer {
-      font-family: var(--font-mono);
-      font-size: 2.5rem;
-      font-weight: 700;
-      color: var(--timer);
-      letter-spacing: 1px;
-      font-variant-numeric: tabular-nums;
-    }
-    #play-progress-bar {
-      width: 60%;
-      height: 5px;
-      background: var(--progress-bg);
-      border-radius: 10px;
-      overflow: hidden;
-      margin: 4px 0;
-    }
-    #play-progress-fill {
-      width: 0%;
-      height: 100%;
-      background: var(--progress);
-      border-radius: 10px;
-      transition: width 0.15s linear;
-    }
-    #play-subject-reveal {
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: var(--subject);
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-    #play-subject-reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    #play-controls {
-      display: flex;
-      gap: 10px;
-      margin-top: 8px;
-    }
-    #pause-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.5rem;
-      font-weight: 800;
-      letter-spacing: 6px;
-      color: #FFFFFF;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-      z-index: 10;
-      border-radius: var(--canvas-radius);
-    }
-    #pause-overlay.visible {
-      opacity: 1;
-    }
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+            }
 
-    /* === END CANVAS === */
-    #end-grid-container {
-      display: grid;
-      gap: var(--spacing, 14px);
-      width: 92%;
-      flex: 1;
-      align-content: center;
-      justify-content: center;
-    }
-    #end-caption {
-      font-weight: 800;
-      text-align: center;
-      color: var(--caption);
-      letter-spacing: -0.5px;
-      line-height: 1.15;
-      width: 90%;
-      flex-shrink: 0;
-    }
+            50% {
+                box-shadow: 0 0 0 12px rgba(59, 130, 246, 0);
+            }
+        }
 
-    /* === END CARD === */
-    .end-card {
-      position: relative;
-      border-radius: 8px;
-      overflow: hidden;
-      border: var(--thumbnail-border, 3px) solid var(--puzzle-border);
-      aspect-ratio: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-    }
-    .end-card canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    .end-card .end-subject {
-      position: relative;
-      z-index: 2;
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--subject);
-      background: rgba(0, 0, 0, 0.6);
-      padding: 3px 8px;
-      border-radius: 4px;
-      margin-bottom: 4px;
-      text-align: center;
-      width: 90%;
-    }
+        .btn-secondary {
+            background: var(--input-bg);
+            color: var(--panel-text);
+            border: 1px solid var(--border-color);
+        }
 
-    /* === CUSTOM COLORS SECTION === */
-    #custom-colors-section {
-      display: none;
-      flex-direction: column;
-      gap: 6px;
-      padding: 8px 0;
-    }
-    #custom-colors-section.visible {
-      display: flex;
-    }
-    .color-picker-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .color-picker-row label {
-      font-size: 0.72rem;
-      color: var(--panel-secondary);
-      flex: 1;
-      white-space: nowrap;
-    }
-    .color-picker-row input[type="color"] {
-      width: 36px;
-      height: 28px;
-      border: 1px solid var(--input-border);
-      border-radius: 6px;
-      cursor: pointer;
-      background: var(--input-bg);
-      padding: 2px;
-    }
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
 
-    /* === STORAGE METER === */
-    #storage-meter {
-      margin-top: 4px;
-    }
-    #storage-meter .meter-label {
-      font-size: 0.68rem;
-      color: var(--panel-secondary);
-      display: flex;
-      justify-content: space-between;
-    }
-    #storage-meter .meter-bar {
-      height: 4px;
-      background: var(--progress-bg);
-      border-radius: 6px;
-      overflow: hidden;
-      margin-top: 2px;
-    }
-    #storage-meter .meter-fill {
-      height: 100%;
-      background: #10B981;
-      border-radius: 6px;
-      transition: width 0.4s ease, background 0.4s ease;
-    }
-    #storage-meter .meter-fill.warning {
-      background: #F59E0B;
-    }
-    #storage-meter .meter-fill.danger {
-      background: #EF4444;
-    }
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.15);
+            color: #EF4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
 
-    /* === RECENT PROJECTS === */
-    #recent-projects-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      max-height: 130px;
-      overflow-y: auto;
-    }
-    #recent-projects-list::-webkit-scrollbar {
-      width: 4px;
-    }
-    .recent-item {
-      padding: 7px 10px;
-      background: var(--input-bg);
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.78rem;
-      border: 1px solid transparent;
-      transition: border-color var(--transition-speed);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .recent-item:hover {
-      border-color: var(--accent);
-    }
-    .recent-item .project-name {
-      font-weight: 600;
-    }
-    .recent-item .project-meta {
-      font-size: 0.65rem;
-      color: var(--panel-secondary);
-    }
+        .btn-danger:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
 
-    /* === RESPONSIVE === */
-    @media (max-width: 1024px) {
-      :root {
-        --panel-width: 320px;
-      }
-      #control-panel {
-        min-width: 300px;
-        padding: 14px 12px;
-        gap: 10px;
-      }
-    }
+        .action-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
 
-    @media (max-width: 800px) {
-      body {
-        overflow-y: auto;
-        padding: 8px;
-        align-items: flex-start;
-      }
-      #app-container {
-        flex-direction: column;
-        height: auto;
-        max-height: none;
-        gap: 14px;
-      }
-      #control-panel {
-        width: 100%;
-        min-width: unset;
-        max-height: 45vh;
-      }
-      #canvas-wrapper {
-        aspect-ratio: 16 / 9;
-        width: 100%;
-        position: relative;
-        min-height: 0;
-      }
-      .canvas-base {
-        position: relative;
-        top: auto;
-        left: auto;
-        transform: none;
-        width: 100%;
-      }
-    }
+        #canvas-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            min-width: 0;
+        }
 
-    @media (max-width: 480px) {
-      #control-panel {
-        padding: 10px 8px;
-        gap: 8px;
-        border-radius: 10px;
-      }
-      .btn-primary {
-        padding: 10px 16px;
-        font-size: 0.8rem;
-      }
-    }
+        .canvas-base {
+            width: 100%;
+            max-width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: var(--canvas-radius);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            overflow: hidden;
+            transition: opacity 0.4s ease;
+            background: var(--bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+        }
 
-    /* === UTILITY === */
-    .hidden {
-      display: none !important;
-    }
-  </style>
+        #setup-canvas {
+            opacity: 1;
+            pointer-events: all;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4% 5%;
+        }
+
+        #play-canvas {
+            opacity: 0;
+            pointer-events: none;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3% 5%;
+            gap: 8px;
+        }
+
+        #end-canvas {
+            opacity: 0;
+            pointer-events: none;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4% 5%;
+        }
+
+        .showing-setup #setup-canvas {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .showing-setup #play-canvas {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .showing-setup #end-canvas {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .showing-play #setup-canvas {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .showing-play #play-canvas {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .showing-play #end-canvas {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .showing-end #setup-canvas {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .showing-end #play-canvas {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .showing-end #end-canvas {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .caption-overlay {
+            font-weight: 800;
+            text-align: center;
+            color: var(--caption);
+            letter-spacing: -0.5px;
+            line-height: 1.15;
+            width: 90%;
+            transition: font-size 0.25s ease;
+            flex-shrink: 0;
+        }
+
+        #puzzle-cards-container {
+            display: grid;
+            gap: var(--spacing, 14px);
+            width: 92%;
+            flex: 1;
+            align-content: center;
+            justify-content: center;
+        }
+
+        .puzzle-card {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            border: var(--thumbnail-border, 3px) solid var(--puzzle-border);
+            background: rgba(255, 255, 255, 0.02);
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .puzzle-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+            border-color: var(--accent);
+        }
+
+        .puzzle-card.has-image {
+            border-style: solid;
+        }
+
+        .puzzle-card.no-image {
+            border-style: dashed;
+        }
+
+        .puzzle-card canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: contain;
+        }
+
+        .puzzle-card .card-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--level-label);
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 8px;
+        }
+
+        .puzzle-card .card-placeholder .icon {
+            font-size: 1.5rem;
+        }
+
+        .puzzle-card .card-level-label {
+            position: absolute;
+            top: 4px;
+            left: 6px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            color: var(--level-label);
+            background: rgba(0, 0, 0, 0.5);
+            padding: 2px 6px;
+            border-radius: 4px;
+            letter-spacing: 0.4px;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .puzzle-card .shuffle-btn {
+            position: absolute;
+            bottom: 6px;
+            right: 6px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.65);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            backdrop-filter: blur(4px);
+            z-index: 5;
+        }
+
+        .puzzle-card:hover .shuffle-btn {
+            opacity: 1;
+        }
+
+        .puzzle-card .shuffle-btn:hover {
+            transform: scale(1.1);
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        .puzzle-card.no-image .shuffle-btn {
+            display: none;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: var(--panel-secondary);
+            text-align: center;
+            height: 100%;
+            opacity: 0.7;
+        }
+
+        .empty-state .icon {
+            font-size: 3rem;
+        }
+
+        .empty-state .message {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .empty-state .hint {
+            font-size: 0.75rem;
+            color: var(--level-label);
+        }
+
+        /* === PLAY CANVAS ELEMENTS === */
+        #play-level-label {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--level-label);
+            letter-spacing: 1px;
+            transition: opacity 0.4s ease;
+        }
+
+        #play-puzzle-container {
+            width: 65%;
+            aspect-ratio: 1;
+            display: grid;
+            gap: 2px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--grid-gap);
+            transition: box-shadow 0.5s ease;
+        }
+
+        #play-puzzle-container.glow {
+            box-shadow: 0 0 30px var(--progress), 0 0 60px rgba(59, 130, 246, 0.4);
+        }
+
+        .play-tile {
+            background-size: cover;
+            transition: background-position 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #play-timer {
+            font-family: var(--font-mono);
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: var(--timer);
+            letter-spacing: 1px;
+            font-variant-numeric: tabular-nums;
+            transition: color 0.3s;
+        }
+
+        #play-progress-bar {
+            width: 55%;
+            height: 6px;
+            background: var(--progress-bg);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        #play-progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--progress), #8B5CF6);
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+
+        #play-subject-reveal {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--subject);
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            min-height: 2rem;
+        }
+
+        #play-subject-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #play-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        #pause-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: 6px;
+            color: #FFFFFF;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 10;
+            border-radius: var(--canvas-radius);
+        }
+
+        #pause-overlay.visible {
+            opacity: 1;
+        }
+
+        /* === END CANVAS === */
+        #end-grid-container {
+            display: grid;
+            gap: var(--spacing, 14px);
+            width: 92%;
+            flex: 1;
+            align-content: center;
+            justify-content: center;
+        }
+
+        #end-caption {
+            font-weight: 800;
+            text-align: center;
+            color: var(--caption);
+            letter-spacing: -0.5px;
+            line-height: 1.15;
+            width: 90%;
+            flex-shrink: 0;
+        }
+
+        .end-card {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            border: var(--thumbnail-border, 3px) solid var(--puzzle-border);
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .end-card canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .end-card .end-subject {
+            position: relative;
+            z-index: 2;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--subject);
+            background: rgba(0, 0, 0, 0.6);
+            padding: 3px 8px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+            text-align: center;
+            width: 90%;
+        }
+
+        #custom-colors-section {
+            display: none;
+            flex-direction: column;
+            gap: 6px;
+            padding: 8px 0;
+        }
+
+        #custom-colors-section.visible {
+            display: flex;
+        }
+
+        .color-picker-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .color-picker-row label {
+            font-size: 0.72rem;
+            color: var(--panel-secondary);
+            flex: 1;
+            white-space: nowrap;
+        }
+
+        .color-picker-row input[type="color"] {
+            width: 36px;
+            height: 28px;
+            border: 1px solid var(--input-border);
+            border-radius: 6px;
+            cursor: pointer;
+            background: var(--input-bg);
+            padding: 2px;
+        }
+
+        #storage-meter {
+            margin-top: 4px;
+        }
+
+        #storage-meter .meter-label {
+            font-size: 0.68rem;
+            color: var(--panel-secondary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #storage-meter .meter-bar {
+            height: 4px;
+            background: var(--progress-bg);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 2px;
+        }
+
+        #storage-meter .meter-fill {
+            height: 100%;
+            background: #10B981;
+            border-radius: 6px;
+            transition: width 0.4s ease, background 0.4s ease;
+        }
+
+        #storage-meter .meter-fill.warning {
+            background: #F59E0B;
+        }
+
+        #storage-meter .meter-fill.danger {
+            background: #EF4444;
+        }
+
+        #recent-projects-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-height: 130px;
+            overflow-y: auto;
+        }
+
+        #recent-projects-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .recent-item {
+            padding: 7px 10px;
+            background: var(--input-bg);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.78rem;
+            border: 1px solid transparent;
+            transition: border-color var(--transition-speed);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .recent-item:hover {
+            border-color: var(--accent);
+        }
+
+        .recent-item .project-name {
+            font-weight: 600;
+        }
+
+        .recent-item .project-meta {
+            font-size: 0.65rem;
+            color: var(--panel-secondary);
+        }
+
+        @media (max-width: 1024px) {
+            :root {
+                --panel-width: 320px;
+            }
+
+            #control-panel {
+                min-width: 300px;
+                padding: 14px 12px;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 800px) {
+            body {
+                overflow-y: auto;
+                padding: 8px;
+                align-items: flex-start;
+            }
+
+            #app-container {
+                flex-direction: column;
+                height: auto;
+                max-height: none;
+                gap: 14px;
+            }
+
+            #control-panel {
+                width: 100%;
+                min-width: unset;
+                max-height: 45vh;
+            }
+
+            #canvas-wrapper {
+                aspect-ratio: 16 / 9;
+                width: 100%;
+                position: relative;
+                min-height: 0;
+            }
+
+            .canvas-base {
+                position: relative;
+                top: auto;
+                left: auto;
+                transform: none;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #control-panel {
+                padding: 10px 8px;
+                gap: 8px;
+                border-radius: 10px;
+            }
+
+            .btn-primary {
+                padding: 10px 16px;
+                font-size: 0.8rem;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
 </head>
+
 <body>
-  <!-- ============================================================
-       MAIN APP CONTAINER
-       ============================================================ -->
-  <div id="app-container" class="showing-setup">
+    <div id="app-container" class="showing-setup">
 
-    <!-- ==========================================================
-         LEFT PANEL: CONTROL PANEL
-         ========================================================== -->
-    <div id="control-panel">
-      <div class="panel-header">
-        <h2>🎬 Reveal Studio</h2>
-        <span class="version">Long Form v1.0</span>
-      </div>
+        <!-- CONTROL PANEL -->
+        <div id="control-panel">
+            <div class="panel-header">
+                <h2>🎬 Reveal Studio</h2>
+                <span class="version">Long Form v1.0</span>
+            </div>
 
-      <!-- Project Name -->
-      <div class="form-group">
-        <label>📁 Project Name</label>
-        <input type="text" id="input-project-name" placeholder="My Challenge Video" value="Untitled Project">
-      </div>
+            <div class="form-group">
+                <label>📁 Project Name</label>
+                <input type="text" id="input-project-name" placeholder="My Challenge Video" value="Untitled Project">
+            </div>
 
-      <!-- Level Count -->
-      <div class="form-group">
-        <label>🎯 Number of Levels</label>
-        <select id="select-level-count">
-          <option value="2">2 Levels</option>
-          <option value="3">3 Levels</option>
-          <option value="4">4 Levels</option>
-          <option value="5">5 Levels</option>
-          <option value="6">6 Levels</option>
-          <option value="7">7 Levels</option>
-          <option value="8">8 Levels</option>
-          <option value="9">9 Levels</option>
-          <option value="10" selected>10 Levels</option>
-          <option value="12">12 Levels</option>
-          <option value="15">15 Levels</option>
-          <option value="18">18 Levels</option>
-          <option value="20">20 Levels</option>
-          <option value="24">24 Levels</option>
-          <option value="30">30 Levels</option>
-        </select>
-      </div>
+            <div class="form-group">
+                <label>🎯 Number of Levels</label>
+                <select id="select-level-count">
+                    <option value="2">2 Levels</option>
+                    <option value="3">3 Levels</option>
+                    <option value="4">4 Levels</option>
+                    <option value="5">5 Levels</option>
+                    <option value="6">6 Levels</option>
+                    <option value="7">7 Levels</option>
+                    <option value="8">8 Levels</option>
+                    <option value="9">9 Levels</option>
+                    <option value="10" selected>10 Levels</option>
+                    <option value="12">12 Levels</option>
+                    <option value="15">15 Levels</option>
+                    <option value="18">18 Levels</option>
+                    <option value="20">20 Levels</option>
+                    <option value="24">24 Levels</option>
+                    <option value="30">30 Levels</option>
+                </select>
+            </div>
 
-      <!-- Grid Configuration -->
-      <div class="section-label">🔲 Grid Configuration</div>
-      <div id="grid-config-list">
-        <!-- Dynamically populated -->
-      </div>
+            <div class="section-label">🔲 Grid Configuration</div>
+            <div id="grid-config-list"></div>
 
-      <!-- Timer Configuration -->
-      <div class="section-label">⏱ Timer Configuration</div>
-      <div class="form-group">
-        <label>Default Timer (seconds)</label>
-        <select id="select-default-timer">
-          <option value="3">3 seconds</option>
-          <option value="5">5 seconds</option>
-          <option value="8">8 seconds</option>
-          <option value="10">10 seconds</option>
-          <option value="12">12 seconds</option>
-          <option value="15" selected>15 seconds</option>
-          <option value="20">20 seconds</option>
-          <option value="30">30 seconds</option>
-          <option value="45">45 seconds</option>
-          <option value="60">60 seconds</option>
-        </select>
-      </div>
-      <div id="timer-exceptions-container">
-        <!-- Session 4: timer exception overrides -->
-      </div>
+            <div class="section-label">⏱ Timer Configuration</div>
+            <div class="form-group">
+                <label>Default Timer (seconds)</label>
+                <select id="select-default-timer">
+                    <option value="3">3 seconds</option>
+                    <option value="5">5 seconds</option>
+                    <option value="8">8 seconds</option>
+                    <option value="10">10 seconds</option>
+                    <option value="12">12 seconds</option>
+                    <option value="15" selected>15 seconds</option>
+                    <option value="20">20 seconds</option>
+                    <option value="30">30 seconds</option>
+                    <option value="45">45 seconds</option>
+                    <option value="60">60 seconds</option>
+                </select>
+            </div>
+            <div id="timer-exceptions-container"></div>
 
-      <!-- Caption -->
-      <div class="form-group">
-        <label>📝 Caption (displayed on all canvases)</label>
-        <input type="text" id="input-caption" placeholder="Can You Beat 15 Seconds?" value="Can You Beat 15 Seconds?">
-      </div>
+            <div class="form-group">
+                <label>📝 Caption</label>
+                <input type="text" id="input-caption" placeholder="Can You Beat 15 Seconds?"
+                    value="Can You Beat 15 Seconds?">
+            </div>
 
-      <!-- Transition Settings -->
-      <div class="section-label">🎞 Transition Settings</div>
-      <div class="row">
-        <div class="form-group">
-          <label>Freeze Duration</label>
-          <select id="select-freeze-duration">
-            <option value="1">1 second</option>
-            <option value="2" selected>2 seconds</option>
-            <option value="3">3 seconds</option>
-            <option value="4">4 seconds</option>
-            <option value="5">5 seconds</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Transition Style</label>
-          <select id="select-transition-style">
-            <option value="fade" selected>Fade</option>
-            <option value="pop">Pop</option>
-            <option value="slide">Slide</option>
-            <option value="zoom">Zoom</option>
-          </select>
-        </div>
-      </div>
+            <div class="section-label">🎞 Transition Settings</div>
+            <div class="row">
+                <div class="form-group">
+                    <label>Freeze Duration</label>
+                    <select id="select-freeze-duration">
+                        <option value="1">1 second</option>
+                        <option value="2" selected>2 seconds</option>
+                        <option value="3">3 seconds</option>
+                        <option value="4">4 seconds</option>
+                        <option value="5">5 seconds</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Transition Style</label>
+                    <select id="select-transition-style">
+                        <option value="fade" selected>Fade</option>
+                        <option value="pop">Pop</option>
+                        <option value="slide">Slide</option>
+                        <option value="zoom">Zoom</option>
+                    </select>
+                </div>
+            </div>
 
-      <!-- Theme -->
-      <div class="section-label">🎨 Theme</div>
-      <div class="form-group">
-        <label>Preset</label>
-        <select id="select-theme-preset">
-          <option value="dark" selected>Dark</option>
-          <option value="light">Light</option>
-          <option value="neon">Neon</option>
-          <option value="ocean">Ocean</option>
-          <option value="sunset">Sunset</option>
-          <option value="custom">✨ Custom</option>
-        </select>
-      </div>
-      <div id="custom-colors-section">
-        <div class="color-picker-row">
-          <label>Background</label>
-          <input type="color" id="color-background" value="#0B1120">
-        </div>
-        <div class="color-picker-row">
-          <label>Caption Text</label>
-          <input type="color" id="color-caption" value="#FFFFFF">
-        </div>
-        <div class="color-picker-row">
-          <label>Subject Text</label>
-          <input type="color" id="color-subject" value="#F1F5F9">
-        </div>
-        <div class="color-picker-row">
-          <label>Timer Text</label>
-          <input type="color" id="color-timer" value="#38BDF8">
-        </div>
-        <div class="color-picker-row">
-          <label>Level Label</label>
-          <input type="color" id="color-level-label" value="#94A3B8">
-        </div>
-        <div class="color-picker-row">
-          <label>Puzzle Border</label>
-          <input type="color" id="color-puzzle-border" value="#1E293B">
-        </div>
-        <div class="color-picker-row">
-          <label>Progress Bar</label>
-          <input type="color" id="color-progress" value="#3B82F6">
-        </div>
-        <div class="color-picker-row">
-          <label>Progress Bg</label>
-          <input type="color" id="color-progress-bg" value="#334155">
-        </div>
-        <div class="color-picker-row">
-          <label>Grid Gap</label>
-          <input type="color" id="color-grid-gap" value="#0F172A">
-        </div>
-      </div>
+            <div class="section-label">🎨 Theme</div>
+            <div class="form-group">
+                <label>Preset</label>
+                <select id="select-theme-preset">
+                    <option value="dark" selected>Dark</option>
+                    <option value="light">Light</option>
+                    <option value="neon">Neon</option>
+                    <option value="ocean">Ocean</option>
+                    <option value="sunset">Sunset</option>
+                    <option value="custom">✨ Custom</option>
+                </select>
+            </div>
+            <div id="custom-colors-section">
+                <div class="color-picker-row"><label>Background</label><input type="color" id="color-background"
+                        value="#0B1120"></div>
+                <div class="color-picker-row"><label>Caption Text</label><input type="color" id="color-caption"
+                        value="#FFFFFF"></div>
+                <div class="color-picker-row"><label>Subject Text</label><input type="color" id="color-subject"
+                        value="#F1F5F9"></div>
+                <div class="color-picker-row"><label>Timer Text</label><input type="color" id="color-timer"
+                        value="#38BDF8"></div>
+                <div class="color-picker-row"><label>Level Label</label><input type="color" id="color-level-label"
+                        value="#94A3B8"></div>
+                <div class="color-picker-row"><label>Puzzle Border</label><input type="color" id="color-puzzle-border"
+                        value="#1E293B"></div>
+                <div class="color-picker-row"><label>Progress Bar</label><input type="color" id="color-progress"
+                        value="#3B82F6"></div>
+                <div class="color-picker-row"><label>Progress Bg</label><input type="color" id="color-progress-bg"
+                        value="#334155"></div>
+                <div class="color-picker-row"><label>Grid Gap</label><input type="color" id="color-grid-gap"
+                        value="#0F172A"></div>
+            </div>
 
-      <!-- Thumbnail Settings -->
-      <div class="section-label">🖼 Thumbnail Settings</div>
-      <div class="form-group">
-        <label>Title Font Size: <span id="thumbnail-title-size-value">36</span>px</label>
-        <input type="range" id="slider-title-size" min="24" max="64" value="36" step="2">
-      </div>
-      <div class="form-group">
-        <label>Puzzle Border: <span id="thumbnail-border-value">3</span>px</label>
-        <input type="range" id="slider-border-width" min="0" max="10" value="3" step="1">
-      </div>
-      <div class="form-group">
-        <label>Card Spacing: <span id="thumbnail-spacing-value">14</span>px</label>
-        <input type="range" id="slider-spacing" min="8" max="24" value="14" step="1">
-      </div>
-      <div class="form-group" style="flex-direction: row; align-items: center; gap: 8px;">
-        <label style="margin-bottom: 0;">Show Level Labels</label>
-        <input type="checkbox" id="toggle-show-labels" checked style="width: auto;">
-      </div>
+            <div class="section-label">🖼 Thumbnail Settings</div>
+            <div class="form-group">
+                <label>Title Font Size: <span id="thumbnail-title-size-value">36</span>px</label>
+                <input type="range" id="slider-title-size" min="24" max="64" value="36" step="2">
+            </div>
+            <div class="form-group">
+                <label>Puzzle Border: <span id="thumbnail-border-value">3</span>px</label>
+                <input type="range" id="slider-border-width" min="0" max="10" value="3" step="1">
+            </div>
+            <div class="form-group">
+                <label>Card Spacing: <span id="thumbnail-spacing-value">14</span>px</label>
+                <input type="range" id="slider-spacing" min="8" max="24" value="14" step="1">
+            </div>
+            <div class="form-group" style="flex-direction: row; align-items: center; gap: 8px;">
+                <label style="margin-bottom: 0;">Show Level Labels</label>
+                <input type="checkbox" id="toggle-show-labels" checked style="width: auto;">
+            </div>
 
-      <!-- Actions -->
-      <div class="action-row" style="margin-top: 4px;">
-        <button class="btn-primary" id="btn-play" style="flex: 1.5;">▶ PLAY</button>
-        <button class="btn-secondary" id="btn-save">💾 Save</button>
-        <button class="btn-secondary" id="btn-new-project">📄 New</button>
-      </div>
+            <div class="action-row" style="margin-top: 4px;">
+                <button class="btn-primary" id="btn-play" style="flex: 1.5;">▶ PLAY</button>
+                <button class="btn-secondary" id="btn-save">💾 Save</button>
+                <button class="btn-secondary" id="btn-new-project">📄 New</button>
+            </div>
 
-      <!-- Recent Projects -->
-      <div class="section-label">📂 Recent Projects</div>
-      <div id="recent-projects-list">
-        <div style="font-size:0.72rem; color:var(--panel-secondary); padding:6px 0;">
-          No saved projects yet.
+            <div class="section-label">📂 Recent Projects</div>
+            <div id="recent-projects-list">
+                <div style="font-size:0.72rem;color:var(--panel-secondary);padding:6px 0;">No saved projects yet.</div>
+            </div>
+
+            <div id="storage-meter">
+                <div class="meter-label"><span>Storage</span><span id="storage-usage-text">0 MB / 5 MB</span></div>
+                <div class="meter-bar">
+                    <div class="meter-fill" id="storage-meter-fill" style="width:0%;"></div>
+                </div>
+            </div>
+
+            <div style="font-size:0.6rem;color:var(--panel-secondary);text-align:center;padding-top:4px;">
+                ␣ Space: Pause | → Skip | Esc: Stop | Ctrl+S: Save
+            </div>
         </div>
-      </div>
 
-      <!-- Storage Meter -->
-      <div id="storage-meter">
-        <div class="meter-label">
-          <span>Storage</span>
-          <span id="storage-usage-text">0 MB / 5 MB</span>
-        </div>
-        <div class="meter-bar">
-          <div class="meter-fill" id="storage-meter-fill" style="width: 0%;"></div>
-        </div>
-      </div>
+        <!-- CANVAS WRAPPER -->
+        <div id="canvas-wrapper">
+            <div id="setup-canvas" class="canvas-base">
+                <div class="caption-overlay" id="setup-caption" style="font-size:36px;">Can You Beat 15 Seconds?</div>
+                <div id="puzzle-cards-container" style="--spacing:14px;">
+                    <div class="empty-state"><span class="icon">🧩</span><span class="message">No levels configured
+                            yet</span><span class="hint">Select number of levels in the control panel</span></div>
+                </div>
+            </div>
 
-      <div style="font-size:0.6rem; color:var(--panel-secondary); text-align:center; padding-top:4px;">
-        ␣ Space: Pause &nbsp;|&nbsp; → Skip &nbsp;|&nbsp; Esc: Stop &nbsp;|&nbsp; Ctrl+S: Save
-      </div>
+            <div id="play-canvas" class="canvas-base">
+                <div class="caption-overlay" id="play-caption" style="font-size:24px;">Can You Beat 15 Seconds?</div>
+                <div id="play-level-label">LEVEL 1 / 10</div>
+                <div id="play-puzzle-container"></div>
+                <div id="play-timer">00:00.000</div>
+                <div id="play-progress-bar">
+                    <div id="play-progress-fill"></div>
+                </div>
+                <div id="play-subject-reveal"></div>
+                <div id="play-controls">
+                    <button class="btn-secondary" id="btn-pause">⏸ Pause</button>
+                    <button class="btn-secondary" id="btn-skip">⏭ Skip</button>
+                    <button class="btn-danger" id="btn-stop">⏹ Stop</button>
+                </div>
+                <div id="pause-overlay">PAUSED</div>
+            </div>
+
+            <div id="end-canvas" class="canvas-base">
+                <div class="caption-overlay" id="end-caption" style="font-size:36px;">Can You Beat 15 Seconds?</div>
+                <div id="end-grid-container" style="--spacing:14px;">
+                    <div class="empty-state"><span class="icon">🏁</span><span class="message">End screen will appear
+                            here</span><span class="hint">After all levels complete</span></div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- ==========================================================
-         RIGHT AREA: CANVAS WRAPPER
-         ========================================================== -->
-    <div id="canvas-wrapper">
+    <input type="file" id="hidden-file-input" accept="image/*" style="display:none;">
 
-      <!-- SETUP CANVAS -->
-      <div id="setup-canvas" class="canvas-base">
-        <div class="caption-overlay" id="setup-caption" style="font-size: 36px;">
-          Can You Beat 15 Seconds?
-        </div>
-        <div id="puzzle-cards-container" style="--spacing: 14px;">
-          <div class="empty-state">
-            <span class="icon">🧩</span>
-            <span class="message">No levels configured yet</span>
-            <span class="hint">Select number of levels in the control panel</span>
-          </div>
-        </div>
-      </div>
+    <script>
+        // ============================================================
+        // REVEAL STUDIO — SESSION 3: PLAY PHASE ENGINE
+        // ============================================================
 
-      <!-- PLAY CANVAS -->
-      <div id="play-canvas" class="canvas-base">
-        <div class="caption-overlay" id="play-caption" style="font-size: 28px;">
-          Can You Beat 15 Seconds?
-        </div>
-        <div id="play-level-label">LEVEL 1 / 10</div>
-        <div id="play-puzzle-container"></div>
-        <div id="play-timer">00:00.000</div>
-        <div id="play-progress-bar">
-          <div id="play-progress-fill"></div>
-        </div>
-        <div id="play-subject-reveal"></div>
-        <div id="play-controls">
-          <button class="btn-secondary" id="btn-pause">⏸ Pause</button>
-          <button class="btn-secondary" id="btn-skip">⏭ Skip</button>
-          <button class="btn-danger" id="btn-stop">⏹ Stop</button>
-        </div>
-        <div id="pause-overlay">PAUSED</div>
-      </div>
-
-      <!-- END CANVAS -->
-      <div id="end-canvas" class="canvas-base">
-        <div class="caption-overlay" id="end-caption" style="font-size: 36px;">
-          Can You Beat 15 Seconds?
-        </div>
-        <div id="end-grid-container" style="--spacing: 14px;">
-          <div class="empty-state">
-            <span class="icon">🏁</span>
-            <span class="message">End screen will appear here</span>
-            <span class="hint">After all levels complete</span>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- Hidden file input for image upload -->
-  <input type="file" id="hidden-file-input" accept="image/*" style="display: none;">
-
-  <script>
-    // ============================================================
-    // REVEAL STUDIO — LONG FORM GENERATOR
-    // SESSION 2: SETUP PHASE — LEVEL MANAGEMENT
-    // JAVASCRIPT (extended from Session 1)
-    // ============================================================
-
-    // === CONSTANTS ===
-    const THEME_PRESETS = {
-      dark: {
-        background: '#0B1120', captionText: '#FFFFFF', subjectText: '#F1F5F9',
-        timerText: '#38BDF8', levelLabelText: '#94A3B8', puzzleBorder: '#1E293B',
-        progressBar: '#3B82F6', progressBg: '#334155', gridGap: '#0F172A',
-      },
-      light: {
-        background: '#F8F9FC', captionText: '#1E293B', subjectText: '#0F172A',
-        timerText: '#2563EB', levelLabelText: '#64748B', puzzleBorder: '#CBD5E1',
-        progressBar: '#3B82F6', progressBg: '#E2E8F0', gridGap: '#F1F5F9',
-      },
-      neon: {
-        background: '#0A0A0A', captionText: '#F0E68C', subjectText: '#FFB347',
-        timerText: '#FFD966', levelLabelText: '#E0E0E0', puzzleBorder: '#FF6EC7',
-        progressBar: '#FF6EC7', progressBg: '#2F2F3A', gridGap: '#1A1A2E',
-      },
-      ocean: {
-        background: '#0C4A6E', captionText: '#E0F2FE', subjectText: '#BAE6FD',
-        timerText: '#38BDF8', levelLabelText: '#7DD3FC', puzzleBorder: '#0369A1',
-        progressBar: '#06B6D4', progressBg: '#075985', gridGap: '#082F49',
-      },
-      sunset: {
-        background: '#1A0A0A', captionText: '#FED7AA', subjectText: '#FB923C',
-        timerText: '#F97316', levelLabelText: '#FDBA74', puzzleBorder: '#9A3412',
-        progressBar: '#EA580C', progressBg: '#431407', gridGap: '#2D0A00',
-      },
-    };
-
-    const STORAGE_KEY_PREFIX = 'rs_lf_project_';
-    const STORAGE_INDEX_KEY = 'rs_lf_project_index';
-    const STORAGE_ACTIVE_KEY = 'rs_lf_active_project_id';
-    const MAX_STORAGE_MB = 5;
-
-    // === UTILITY FUNCTIONS ===
-    function generateUUID() {
-      if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-        return crypto.randomUUID();
-      }
-      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
-        const r = Math.random() * 16 | 0;
-        const v = c === 'x' ? r : (r & 0x3 | 0x8);
-        return v.toString(16);
-      });
-    }
-
-    function formatTime(ms) {
-      const totalSeconds = ms / 1000;
-      const minutes = Math.floor(totalSeconds / 60);
-      const seconds = Math.floor(totalSeconds % 60);
-      const millis = Math.floor((totalSeconds % 1) * 1000);
-      return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}.${String(millis).padStart(3, '0')}`;
-    }
-
-    function clamp(value, min, max) {
-      return Math.max(min, Math.min(max, value));
-    }
-
-    function debounce(fn, delay) {
-      let timeout;
-      return function(...args) {
-        clearTimeout(timeout);
-        timeout = setTimeout(() => fn.apply(this, args), delay);
-      };
-    }
-
-    function escapeHTML(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    // === DEFAULT PROJECT STATE ===
-    function createDefaultProject() {
-      return {
-        id: generateUUID(),
-        name: 'Untitled Project',
-        createdAt: Date.now(),
-        modifiedAt: Date.now(),
-        caption: 'Can You Beat 15 Seconds?',
-        defaultTimer: 15,
-        timerExceptions: {},
-        freezeDuration: 2,
-        transitionStyle: 'fade',
-        themePreset: 'dark',
-        colors: { ...THEME_PRESETS.dark },
-        thumbnail: {
-          titleSize: 36,
-          borderWidth: 3,
-          spacing: 14,
-          showLevelLabels: true,
-        },
-        levels: [],
-      };
-    }
-
-    let currentProject = createDefaultProject();
-
-    // Track which level is being uploaded to
-    let pendingUploadLevelIndex = null;
-
-    const APP_STATE = {
-      currentPhase: 'setup',
-      activeLevelIndex: 0,
-      playStartTime: null,
-      isPaused: false,
-      pauseElapsed: 0,
-      timerAnimationId: null,
-      reconstructionTimeoutId: null,
-      currentTiles: [],
-      hasUnsavedChanges: false,
-    };
-
-    // === STORAGE MANAGER ===
-    const StorageManager = {
-      saveProject(project) {
-        try {
-          project.modifiedAt = Date.now();
-          const projectCopy = JSON.parse(JSON.stringify(project));
-          localStorage.setItem(STORAGE_KEY_PREFIX + project.id, JSON.stringify(projectCopy));
-          const index = StorageManager.getProjectIndex();
-          const existingIdx = index.findIndex(p => p.id === project.id);
-          const entry = {
-            id: project.id,
-            name: project.name,
-            createdAt: project.createdAt,
-            modifiedAt: project.modifiedAt,
-            levelCount: project.levels.length,
-          };
-          if (existingIdx >= 0) {
-            index[existingIdx] = entry;
-          } else {
-            index.unshift(entry);
-          }
-          localStorage.setItem(STORAGE_INDEX_KEY, JSON.stringify(index));
-          localStorage.setItem(STORAGE_ACTIVE_KEY, project.id);
-          APP_STATE.hasUnsavedChanges = false;
-          return true;
-        } catch (e) {
-          console.error('Failed to save project:', e);
-          return false;
-        }
-      },
-
-      loadProject(id) {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY_PREFIX + id);
-          if (!raw) return null;
-          const project = JSON.parse(raw);
-          localStorage.setItem(STORAGE_ACTIVE_KEY, id);
-          return project;
-        } catch (e) {
-          console.error('Failed to load project:', e);
-          return null;
-        }
-      },
-
-      deleteProject(id) {
-        try {
-          localStorage.removeItem(STORAGE_KEY_PREFIX + id);
-          const index = StorageManager.getProjectIndex().filter(p => p.id !== id);
-          localStorage.setItem(STORAGE_INDEX_KEY, JSON.stringify(index));
-          if (localStorage.getItem(STORAGE_ACTIVE_KEY) === id) {
-            localStorage.removeItem(STORAGE_ACTIVE_KEY);
-          }
-          return true;
-        } catch (e) {
-          console.error('Failed to delete project:', e);
-          return false;
-        }
-      },
-
-      getProjectIndex() {
-        try {
-          const raw = localStorage.getItem(STORAGE_INDEX_KEY);
-          return raw ? JSON.parse(raw) : [];
-        } catch (e) {
-          return [];
-        }
-      },
-
-      getStorageUsage() {
-        let totalBytes = 0;
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key && key.startsWith('rs_lf_')) {
-            totalBytes += localStorage.getItem(key).length * 2;
-          }
-        }
-        return {
-          usedBytes: totalBytes,
-          usedMB: (totalBytes / (1024 * 1024)).toFixed(2),
-          percentOfLimit: ((totalBytes / (MAX_STORAGE_MB * 1024 * 1024)) * 100).toFixed(1),
+        const THEME_PRESETS = {
+            dark: { background: '#0B1120', captionText: '#FFFFFF', subjectText: '#F1F5F9', timerText: '#38BDF8', levelLabelText: '#94A3B8', puzzleBorder: '#1E293B', progressBar: '#3B82F6', progressBg: '#334155', gridGap: '#0F172A' },
+            light: { background: '#F8F9FC', captionText: '#1E293B', subjectText: '#0F172A', timerText: '#2563EB', levelLabelText: '#64748B', puzzleBorder: '#CBD5E1', progressBar: '#3B82F6', progressBg: '#E2E8F0', gridGap: '#F1F5F9' },
+            neon: { background: '#0A0A0A', captionText: '#F0E68C', subjectText: '#FFB347', timerText: '#FFD966', levelLabelText: '#E0E0E0', puzzleBorder: '#FF6EC7', progressBar: '#FF6EC7', progressBg: '#2F2F3A', gridGap: '#1A1A2E' },
+            ocean: { background: '#0C4A6E', captionText: '#E0F2FE', subjectText: '#BAE6FD', timerText: '#38BDF8', levelLabelText: '#7DD3FC', puzzleBorder: '#0369A1', progressBar: '#06B6D4', progressBg: '#075985', gridGap: '#082F49' },
+            sunset: { background: '#1A0A0A', captionText: '#FED7AA', subjectText: '#FB923C', timerText: '#F97316', levelLabelText: '#FDBA74', puzzleBorder: '#9A3412', progressBar: '#EA580C', progressBg: '#431407', gridGap: '#2D0A00' },
         };
-      },
 
-      getAllProjects() {
-        return StorageManager.getProjectIndex().sort((a, b) => b.modifiedAt - a.modifiedAt);
-      },
+        const STORAGE_KEY_PREFIX = 'rs_lf_project_';
+        const STORAGE_INDEX_KEY = 'rs_lf_project_index';
+        const STORAGE_ACTIVE_KEY = 'rs_lf_active_project_id';
+        const MAX_STORAGE_MB = 5;
 
-      clearAll() {
-        const keysToRemove = [];
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key && key.startsWith('rs_lf_')) {
-            keysToRemove.push(key);
-          }
+        function generateUUID() {
+            if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); });
         }
-        keysToRemove.forEach(key => localStorage.removeItem(key));
-      },
-    };
+        function formatTime(ms) { const ts = ms / 1000; const m = Math.floor(ts / 60); const s = Math.floor(ts % 60); const ms2 = Math.floor((ts % 1) * 1000); return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(ms2).padStart(3, '0')}`; }
+        function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+        function escapeHTML(str) { const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
 
-    // === THEME ENGINE ===
-    function getCurrentColors() {
-      if (currentProject.themePreset === 'custom') {
-        return { ...currentProject.colors };
-      }
-      return { ...THEME_PRESETS[currentProject.themePreset] };
-    }
-
-    function applyThemeToCanvas(canvasElement, colors) {
-      if (!canvasElement) return;
-      canvasElement.style.setProperty('--bg', colors.background);
-      canvasElement.style.setProperty('--caption', colors.captionText);
-      canvasElement.style.setProperty('--subject', colors.subjectText);
-      canvasElement.style.setProperty('--timer', colors.timerText);
-      canvasElement.style.setProperty('--level-label', colors.levelLabelText);
-      canvasElement.style.setProperty('--puzzle-border', colors.puzzleBorder);
-      canvasElement.style.setProperty('--progress', colors.progressBar);
-      canvasElement.style.setProperty('--progress-bg', colors.progressBg);
-      canvasElement.style.setProperty('--grid-gap', colors.gridGap);
-      canvasElement.style.background = colors.background;
-    }
-
-    function applyThemeToAllCanvases(colors) {
-      const canvases = [
-        document.getElementById('setup-canvas'),
-        document.getElementById('play-canvas'),
-        document.getElementById('end-canvas'),
-      ];
-      canvases.forEach(c => applyThemeToCanvas(c, colors));
-    }
-
-    function applyTheme(presetName) {
-      currentProject.themePreset = presetName;
-      if (presetName === 'custom') {
-        if (!currentProject.colors || Object.keys(currentProject.colors).length === 0) {
-          currentProject.colors = { ...THEME_PRESETS.dark };
-        }
-      } else {
-        currentProject.colors = { ...THEME_PRESETS[presetName] };
-      }
-      const colors = getCurrentColors();
-      applyThemeToAllCanvases(colors);
-      updateCustomColorsUI(presetName);
-      APP_STATE.hasUnsavedChanges = true;
-    }
-
-    function applyCustomColor(propertyKey, value) {
-      if (currentProject.themePreset !== 'custom') {
-        currentProject.themePreset = 'custom';
-        document.getElementById('select-theme-preset').value = 'custom';
-      }
-      currentProject.colors[propertyKey] = value;
-      const colors = getCurrentColors();
-      applyThemeToAllCanvases(colors);
-      APP_STATE.hasUnsavedChanges = true;
-    }
-
-    function updateCustomColorsUI(presetName) {
-      const section = document.getElementById('custom-colors-section');
-      if (presetName === 'custom') {
-        section.classList.add('visible');
-      } else {
-        section.classList.remove('visible');
-      }
-      const colors = getCurrentColors();
-      document.getElementById('color-background').value = colors.background;
-      document.getElementById('color-caption').value = colors.captionText;
-      document.getElementById('color-subject').value = colors.subjectText;
-      document.getElementById('color-timer').value = colors.timerText;
-      document.getElementById('color-level-label').value = colors.levelLabelText;
-      document.getElementById('color-puzzle-border').value = colors.puzzleBorder;
-      document.getElementById('color-progress').value = colors.progressBar;
-      document.getElementById('color-progress-bg').value = colors.progressBg;
-      document.getElementById('color-grid-gap').value = colors.gridGap;
-    }
-
-    // === LAYOUT ENGINE ===
-    function calculateLayout(levelCount) {
-      if (levelCount <= 3)  return { rows: 1, cols: levelCount };
-      if (levelCount === 4) return { rows: 2, cols: 2 };
-      if (levelCount === 5) return { rows: 1, cols: 5 };
-      if (levelCount === 6) return { rows: 2, cols: 3 };
-      if (levelCount <= 8) return { rows: 2, cols: Math.ceil(levelCount / 2) };
-      if (levelCount === 9) return { rows: 3, cols: 3 };
-      if (levelCount <= 12) return { rows: 3, cols: Math.ceil(levelCount / 3) };
-      if (levelCount <= 15) return { rows: 3, cols: 5 };
-      if (levelCount <= 20) return { rows: 4, cols: 5 };
-      if (levelCount <= 24) return { rows: 4, cols: 6 };
-      return { rows: 5, cols: 6 };
-    }
-
-    // === PUZZLE ENGINE ===
-    function createDerangement(n) {
-      if (n <= 1) return [0];
-      const arr = Array.from({ length: n }, (_, i) => i);
-      for (let attempt = 0; attempt < 100; attempt++) {
-        for (let i = n - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-        let hasFixedPoint = false;
-        for (let i = 0; i < n; i++) {
-          if (arr[i] === i) { hasFixedPoint = true; break; }
-        }
-        if (!hasFixedPoint) return arr;
-      }
-      for (let i = 0; i < n - 1; i += 2) {
-        [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
-      }
-      if (n % 2 !== 0 && n >= 3) {
-        [arr[n - 1], arr[0]] = [arr[0], arr[n - 1]];
-      }
-      return arr;
-    }
-
-    function shuffleLevel(level) {
-      const total = level.gridSize * level.gridSize;
-      level.shuffleState = createDerangement(total);
-      return level.shuffleState;
-    }
-
-    function renderPuzzleThumbnail(canvas, imageData, gridSize, shuffleState, borderColor, gridGapColor) {
-      const ctx = canvas.getContext('2d');
-      const img = new Image();
-      img.onload = () => {
-        const size = Math.min(canvas.width, canvas.height);
-        canvas.width = size;
-        canvas.height = size;
-        const tileSize = size / gridSize;
-
-        ctx.clearRect(0, 0, size, size);
-
-        // Draw each tile
-        for (let i = 0; i < shuffleState.length; i++) {
-          const correctIdx = shuffleState[i];
-          const srcRow = Math.floor(correctIdx / gridSize);
-          const srcCol = correctIdx % gridSize;
-          const destRow = Math.floor(i / gridSize);
-          const destCol = i % gridSize;
-
-          const srcX = (srcCol / gridSize) * img.width;
-          const srcY = (srcRow / gridSize) * img.height;
-          const srcW = img.width / gridSize;
-          const srcH = img.height / gridSize;
-
-          ctx.drawImage(
-            img,
-            srcX, srcY, srcW, srcH,
-            destCol * tileSize, destRow * tileSize, tileSize, tileSize
-          );
+        function createDefaultProject() {
+            return {
+                id: generateUUID(), name: 'Untitled Project', createdAt: Date.now(), modifiedAt: Date.now(),
+                caption: 'Can You Beat 15 Seconds?', defaultTimer: 15, timerExceptions: {},
+                freezeDuration: 2, transitionStyle: 'fade', themePreset: 'dark',
+                colors: { ...THEME_PRESETS.dark },
+                thumbnail: { titleSize: 36, borderWidth: 3, spacing: 14, showLevelLabels: true },
+                levels: [],
+            };
         }
 
-        // Draw grid lines
-        ctx.strokeStyle = gridGapColor || '#0F172A';
-        ctx.lineWidth = 1;
-        for (let r = 0; r <= gridSize; r++) {
-          ctx.beginPath();
-          ctx.moveTo(0, r * tileSize);
-          ctx.lineTo(size, r * tileSize);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(r * tileSize, 0);
-          ctx.lineTo(r * tileSize, size);
-          ctx.stroke();
+        let currentProject = createDefaultProject();
+        let pendingUploadLevelIndex = null;
+
+        const APP_STATE = {
+            currentPhase: 'setup',
+            activeLevelIndex: 0,
+            playStartTime: null,
+            isPaused: false,
+            pauseElapsed: 0,
+            timerAnimationId: null,
+            reconstructionController: null,
+            currentTiles: [],
+            hasUnsavedChanges: false,
+            isPlaying: false,
+        };
+
+        // === STORAGE MANAGER ===
+        const StorageManager = {
+            saveProject(project) {
+                try {
+                    project.modifiedAt = Date.now();
+                    const copy = JSON.parse(JSON.stringify(project));
+                    localStorage.setItem(STORAGE_KEY_PREFIX + project.id, JSON.stringify(copy));
+                    const index = StorageManager.getProjectIndex();
+                    const ex = index.findIndex(p => p.id === project.id);
+                    const entry = { id: project.id, name: project.name, createdAt: project.createdAt, modifiedAt: project.modifiedAt, levelCount: project.levels.length };
+                    if (ex >= 0) index[ex] = entry; else index.unshift(entry);
+                    localStorage.setItem(STORAGE_INDEX_KEY, JSON.stringify(index));
+                    localStorage.setItem(STORAGE_ACTIVE_KEY, project.id);
+                    APP_STATE.hasUnsavedChanges = false;
+                    return true;
+                } catch (e) { console.error('Save failed:', e); return false; }
+            },
+            loadProject(id) {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY_PREFIX + id);
+                    if (!raw) return null;
+                    const p = JSON.parse(raw);
+                    localStorage.setItem(STORAGE_ACTIVE_KEY, id);
+                    return p;
+                } catch (e) { return null; }
+            },
+            deleteProject(id) {
+                localStorage.removeItem(STORAGE_KEY_PREFIX + id);
+                const index = StorageManager.getProjectIndex().filter(p => p.id !== id);
+                localStorage.setItem(STORAGE_INDEX_KEY, JSON.stringify(index));
+                if (localStorage.getItem(STORAGE_ACTIVE_KEY) === id) localStorage.removeItem(STORAGE_ACTIVE_KEY);
+            },
+            getProjectIndex() { try { const r = localStorage.getItem(STORAGE_INDEX_KEY); return r ? JSON.parse(r) : []; } catch (e) { return []; } },
+            getStorageUsage() {
+                let bytes = 0;
+                for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('rs_lf_')) bytes += localStorage.getItem(k).length * 2; }
+                return { usedBytes: bytes, usedMB: (bytes / (1024 * 1024)).toFixed(2), percentOfLimit: ((bytes / (MAX_STORAGE_MB * 1024 * 1024)) * 100).toFixed(1) };
+            },
+            getAllProjects() { return StorageManager.getProjectIndex().sort((a, b) => b.modifiedAt - a.modifiedAt); },
+            clearAll() { const keys = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('rs_lf_')) keys.push(k); } keys.forEach(k => localStorage.removeItem(k)); },
+        };
+
+        // === THEME ENGINE ===
+        function getCurrentColors() {
+            if (currentProject.themePreset === 'custom') return { ...currentProject.colors };
+            return { ...THEME_PRESETS[currentProject.themePreset] };
         }
-      };
-      img.onerror = () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = '#FF0000';
-        ctx.font = '12px sans-serif';
-        ctx.fillText('Load error', 4, 20);
-      };
-      img.src = imageData;
-    }
-
-    // === RECONSTRUCTION ENGINE (STUB) ===
-    function createReconstructionController(level, durationMs, onSwap, onComplete) {
-      let cancelled = false;
-      return {
-        start: () => {
-          if (!cancelled && onComplete) setTimeout(onComplete, 100);
-        },
-        cancel: () => { cancelled = true; },
-      };
-    }
-
-    // === PLAY SEQUENCE (STUB) ===
-    function startPlaySequence() {
-      // Validate
-      if (currentProject.levels.length === 0) {
-        alert('Please add at least 2 levels before playing.');
-        return;
-      }
-      const missing = [];
-      currentProject.levels.forEach((level, i) => {
-        if (!level.imageData) missing.push(`Level ${i + 1} is missing an image.`);
-        if (!level.subject || !level.subject.trim()) missing.push(`Level ${i + 1} is missing a subject name.`);
-      });
-      if (missing.length > 0) {
-        alert('Cannot play yet:\n\n' + missing.join('\n'));
-        return;
-      }
-      console.log('Play sequence starting (stub) — Session 3 will implement full play.');
-      alert('▶ Play will be available in Session 3.\n\nAll ' + currentProject.levels.length + ' levels are configured and ready!');
-    }
-
-    function pausePlay() {
-      APP_STATE.isPaused = !APP_STATE.isPaused;
-      const overlay = document.getElementById('pause-overlay');
-      if (APP_STATE.isPaused) {
-        overlay.classList.add('visible');
-      } else {
-        overlay.classList.remove('visible');
-      }
-    }
-
-    function skipCurrentLevel() {
-      console.log('Skip level (stub)');
-    }
-
-    function stopPlaySequence() {
-      document.getElementById('app-container').className = 'showing-setup';
-      APP_STATE.currentPhase = 'setup';
-      APP_STATE.isPaused = false;
-      document.getElementById('pause-overlay').classList.remove('visible');
-    }
-
-    // === LEVEL MANAGEMENT ===
-    function createDefaultLevel(index) {
-      return {
-        index: index,
-        imageData: null,
-        imageFileName: '',
-        gridSize: clamp(index + 2, 3, 20), // Progressive default: level 1 = 3x3, level 2 = 4x4, etc.
-        subject: '',
-        shuffleState: [],
-        timer: null,
-      };
-    }
-
-    function updateLevelCount(newCount) {
-      const oldCount = currentProject.levels.length;
-      if (newCount === oldCount) return;
-
-      if (newCount > oldCount) {
-        // Add levels
-        for (let i = oldCount; i < newCount; i++) {
-          currentProject.levels.push(createDefaultLevel(i));
+        function applyThemeToCanvas(el, colors) {
+            if (!el) return;
+            el.style.setProperty('--bg', colors.background); el.style.setProperty('--caption', colors.captionText);
+            el.style.setProperty('--subject', colors.subjectText); el.style.setProperty('--timer', colors.timerText);
+            el.style.setProperty('--level-label', colors.levelLabelText); el.style.setProperty('--puzzle-border', colors.puzzleBorder);
+            el.style.setProperty('--progress', colors.progressBar); el.style.setProperty('--progress-bg', colors.progressBg);
+            el.style.setProperty('--grid-gap', colors.gridGap); el.style.background = colors.background;
         }
-      } else {
-        // Remove levels
-        const removed = currentProject.levels.splice(newCount);
-        // Clean up timer exceptions for removed levels
-        Object.keys(currentProject.timerExceptions).forEach(key => {
-          if (parseInt(key) >= newCount) {
-            delete currentProject.timerExceptions[key];
-          }
-        });
-      }
-
-      // Update indices
-      currentProject.levels.forEach((level, i) => {
-        level.index = i;
-      });
-
-      APP_STATE.hasUnsavedChanges = true;
-      renderGridConfigList();
-      renderSetupCanvas();
-    }
-
-    function renderGridConfigList() {
-      const container = document.getElementById('grid-config-list');
-      const levels = currentProject.levels;
-
-      if (levels.length === 0) {
-        container.innerHTML = '<div style="font-size:0.72rem; color:var(--panel-secondary); padding:8px 0;">Select number of levels above to configure.</div>';
-        return;
-      }
-
-      container.innerHTML = '';
-      levels.forEach((level, i) => {
-        const row = document.createElement('div');
-        row.className = 'grid-config-row';
-
-        const label = document.createElement('span');
-        label.className = 'level-num';
-        label.textContent = `L${i + 1}`;
-
-        const gridSelect = document.createElement('select');
-        [3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 18, 20].forEach(size => {
-          const opt = document.createElement('option');
-          opt.value = size;
-          opt.textContent = `${size}×${size}`;
-          if (size === level.gridSize) opt.selected = true;
-          gridSelect.appendChild(opt);
-        });
-        gridSelect.addEventListener('change', (e) => {
-          level.gridSize = parseInt(e.target.value);
-          // Reshuffle with new grid size
-          shuffleLevel(level);
-          renderSetupCanvas();
-          APP_STATE.hasUnsavedChanges = true;
-        });
-
-        const subjectInput = document.createElement('input');
-        subjectInput.type = 'text';
-        subjectInput.placeholder = 'Subject name';
-        subjectInput.value = level.subject || '';
-        subjectInput.addEventListener('input', (e) => {
-          level.subject = e.target.value;
-          APP_STATE.hasUnsavedChanges = true;
-        });
-
-        row.appendChild(label);
-        row.appendChild(gridSelect);
-        row.appendChild(subjectInput);
-        container.appendChild(row);
-      });
-    }
-
-    function renderSetupCanvas() {
-      const container = document.getElementById('puzzle-cards-container');
-      const levels = currentProject.levels;
-      const colors = getCurrentColors();
-
-      // Update thumbnail CSS variable for border width
-      container.style.setProperty('--thumbnail-border', currentProject.thumbnail.borderWidth + 'px');
-      container.style.setProperty('--spacing', currentProject.thumbnail.spacing + 'px');
-      document.getElementById('end-grid-container').style.setProperty('--spacing', currentProject.thumbnail.spacing + 'px');
-      document.getElementById('end-grid-container').style.setProperty('--thumbnail-border', currentProject.thumbnail.borderWidth + 'px');
-
-      if (levels.length === 0) {
-        container.innerHTML = '';
-        container.style.gridTemplateColumns = '';
-        container.style.gridTemplateRows = '';
-        const empty = document.createElement('div');
-        empty.className = 'empty-state';
-        empty.innerHTML = `
-          <span class="icon">🧩</span>
-          <span class="message">No levels configured yet</span>
-          <span class="hint">Select number of levels in the control panel</span>
-        `;
-        container.appendChild(empty);
-        return;
-      }
-
-      const layout = calculateLayout(levels.length);
-      container.innerHTML = '';
-      container.style.gridTemplateColumns = `repeat(${layout.cols}, 1fr)`;
-      container.style.gridTemplateRows = `repeat(${layout.rows}, 1fr)`;
-
-      // Center last row if incomplete
-      const totalSlots = layout.rows * layout.cols;
-      const emptySlots = totalSlots - levels.length;
-      if (emptySlots > 0) {
-        // Add empty placeholder divs at the end to push items into centered position
-        // Actually, we'll use justify-items/align-items on the grid and let items flow
-        container.style.justifyContent = 'center';
-        container.style.alignContent = 'center';
-      } else {
-        container.style.justifyContent = 'stretch';
-        container.style.alignContent = 'center';
-      }
-
-      levels.forEach((level, i) => {
-        const card = document.createElement('div');
-        card.className = 'puzzle-card';
-        if (level.imageData) {
-          card.classList.add('has-image');
-        } else {
-          card.classList.add('no-image');
+        function applyThemeToAllCanvases(colors) {
+            ['setup-canvas', 'play-canvas', 'end-canvas'].forEach(id => applyThemeToCanvas(document.getElementById(id), colors));
         }
-
-        // Level label
-        if (currentProject.thumbnail.showLevelLabels) {
-          const labelEl = document.createElement('div');
-          labelEl.className = 'card-level-label';
-          labelEl.textContent = `LEVEL ${i + 1}`;
-          card.appendChild(labelEl);
-        }
-
-        if (level.imageData && level.shuffleState && level.shuffleState.length > 0) {
-          // Render canvas thumbnail
-          const canvas = document.createElement('canvas');
-          canvas.width = 200;
-          canvas.height = 200;
-          card.appendChild(canvas);
-          // Render after canvas is in DOM
-          requestAnimationFrame(() => {
-            renderPuzzleThumbnail(
-              canvas,
-              level.imageData,
-              level.gridSize,
-              level.shuffleState,
-              colors.puzzleBorder,
-              colors.gridGap
-            );
-          });
-        } else {
-          // Placeholder
-          const placeholder = document.createElement('div');
-          placeholder.className = 'card-placeholder';
-          placeholder.innerHTML = `
-            <span class="icon">📷</span>
-            <span>Click to upload</span>
-            <span style="font-size:0.6rem;">Level ${i + 1}</span>
-          `;
-          card.appendChild(placeholder);
-        }
-
-        // Shuffle button (hover reveal)
-        if (level.imageData) {
-          const shuffleBtn = document.createElement('button');
-          shuffleBtn.className = 'shuffle-btn';
-          shuffleBtn.innerHTML = '🔄';
-          shuffleBtn.title = 'Reshuffle this puzzle';
-          shuffleBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            shuffleLevel(level);
-            renderSetupCanvas();
+        function applyTheme(preset) {
+            currentProject.themePreset = preset;
+            if (preset === 'custom') { if (!currentProject.colors || Object.keys(currentProject.colors).length === 0) currentProject.colors = { ...THEME_PRESETS.dark }; }
+            else currentProject.colors = { ...THEME_PRESETS[preset] };
+            applyThemeToAllCanvases(getCurrentColors());
+            updateCustomColorsUI(preset);
             APP_STATE.hasUnsavedChanges = true;
-          });
-          card.appendChild(shuffleBtn);
+        }
+        function applyCustomColor(key, val) {
+            if (currentProject.themePreset !== 'custom') { currentProject.themePreset = 'custom'; document.getElementById('select-theme-preset').value = 'custom'; }
+            currentProject.colors[key] = val; applyThemeToAllCanvases(getCurrentColors()); APP_STATE.hasUnsavedChanges = true;
+        }
+        function updateCustomColorsUI(preset) {
+            const s = document.getElementById('custom-colors-section');
+            s.classList.toggle('visible', preset === 'custom');
+            const c = getCurrentColors();
+            document.getElementById('color-background').value = c.background; document.getElementById('color-caption').value = c.captionText;
+            document.getElementById('color-subject').value = c.subjectText; document.getElementById('color-timer').value = c.timerText;
+            document.getElementById('color-level-label').value = c.levelLabelText; document.getElementById('color-puzzle-border').value = c.puzzleBorder;
+            document.getElementById('color-progress').value = c.progressBar; document.getElementById('color-progress-bg').value = c.progressBg;
+            document.getElementById('color-grid-gap').value = c.gridGap;
         }
 
-        // Click to upload
-        card.addEventListener('click', () => {
-          pendingUploadLevelIndex = i;
-          document.getElementById('hidden-file-input').click();
-        });
-
-        container.appendChild(card);
-      });
-    }
-
-    function handleImageUpload(file) {
-      if (pendingUploadLevelIndex === null) return;
-      const level = currentProject.levels[pendingUploadLevelIndex];
-      if (!level) return;
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        level.imageData = e.target.result;
-        level.imageFileName = file.name;
-        // Auto-shuffle on first upload
-        if (!level.shuffleState || level.shuffleState.length === 0) {
-          shuffleLevel(level);
+        // === LAYOUT ENGINE ===
+        function calculateLayout(n) {
+            if (n <= 3) return { rows: 1, cols: n }; if (n === 4) return { rows: 2, cols: 2 }; if (n === 5) return { rows: 1, cols: 5 };
+            if (n === 6) return { rows: 2, cols: 3 }; if (n <= 8) return { rows: 2, cols: Math.ceil(n / 2) }; if (n === 9) return { rows: 3, cols: 3 };
+            if (n <= 12) return { rows: 3, cols: Math.ceil(n / 3) }; if (n <= 15) return { rows: 3, cols: 5 }; if (n <= 20) return { rows: 4, cols: 5 };
+            if (n <= 24) return { rows: 4, cols: 6 }; return { rows: 5, cols: 6 };
         }
-        renderSetupCanvas();
-        APP_STATE.hasUnsavedChanges = true;
-        pendingUploadLevelIndex = null;
-      };
-      reader.readAsDataURL(file);
-    }
 
-    // === UI CONTROLLER ===
-    function renderControlPanel() {
-      document.getElementById('input-project-name').value = currentProject.name;
-      document.getElementById('select-level-count').value = currentProject.levels.length || 10;
-      document.getElementById('select-default-timer').value = currentProject.defaultTimer;
-      document.getElementById('input-caption').value = currentProject.caption;
-      document.getElementById('select-freeze-duration').value = currentProject.freezeDuration;
-      document.getElementById('select-transition-style').value = currentProject.transitionStyle;
-      document.getElementById('select-theme-preset').value = currentProject.themePreset;
-      document.getElementById('slider-title-size').value = currentProject.thumbnail.titleSize;
-      document.getElementById('slider-border-width').value = currentProject.thumbnail.borderWidth;
-      document.getElementById('slider-spacing').value = currentProject.thumbnail.spacing;
-      document.getElementById('toggle-show-labels').checked = currentProject.thumbnail.showLevelLabels;
-
-      document.getElementById('thumbnail-title-size-value').textContent = currentProject.thumbnail.titleSize;
-      document.getElementById('thumbnail-border-value').textContent = currentProject.thumbnail.borderWidth;
-      document.getElementById('thumbnail-spacing-value').textContent = currentProject.thumbnail.spacing;
-
-      updateAllCaptions();
-      updateCustomColorsUI(currentProject.themePreset);
-      updateStorageMeter();
-      renderRecentProjects();
-      renderGridConfigList();
-    }
-
-    function updateAllCaptions() {
-      const caption = currentProject.caption || '';
-      document.getElementById('setup-caption').textContent = caption;
-      document.getElementById('play-caption').textContent = caption;
-      document.getElementById('end-caption').textContent = caption;
-      document.getElementById('setup-caption').style.fontSize = currentProject.thumbnail.titleSize + 'px';
-      document.getElementById('end-caption').style.fontSize = currentProject.thumbnail.titleSize + 'px';
-    }
-
-    function updateStorageMeter() {
-      const usage = StorageManager.getStorageUsage();
-      document.getElementById('storage-usage-text').textContent = `${usage.usedMB} MB / ${MAX_STORAGE_MB} MB`;
-      const fill = document.getElementById('storage-meter-fill');
-      fill.style.width = Math.min(parseFloat(usage.percentOfLimit), 100) + '%';
-      fill.classList.remove('warning', 'danger');
-      const pct = parseFloat(usage.percentOfLimit);
-      if (pct > 80) fill.classList.add('danger');
-      else if (pct > 60) fill.classList.add('warning');
-    }
-
-    function renderRecentProjects() {
-      const list = document.getElementById('recent-projects-list');
-      const projects = StorageManager.getAllProjects();
-      if (projects.length === 0) {
-        list.innerHTML = '<div style="font-size:0.72rem; color:var(--panel-secondary); padding:6px 0;">No saved projects yet. Save a project to see it here.</div>';
-        return;
-      }
-      list.innerHTML = '';
-      projects.slice(0, 5).forEach(project => {
-        const div = document.createElement('div');
-        div.className = 'recent-item';
-        const date = new Date(project.modifiedAt).toLocaleDateString();
-        div.innerHTML = `
-          <span class="project-name">${escapeHTML(project.name)}</span>
-          <span class="project-meta">${project.levelCount} lvls · ${date}</span>
-        `;
-        div.title = 'Click to load this project';
-        div.addEventListener('click', () => loadProjectById(project.id));
-        list.appendChild(div);
-      });
-    }
-
-    function loadProjectById(id) {
-      const project = StorageManager.loadProject(id);
-      if (project) {
-        currentProject = project;
-        applyTheme(currentProject.themePreset);
-        renderControlPanel();
-        renderSetupCanvas();
-        APP_STATE.hasUnsavedChanges = false;
-      }
-    }
-
-    function showSaveToast() {
-      let toast = document.getElementById('save-toast');
-      if (!toast) {
-        toast = document.createElement('div');
-        toast.id = 'save-toast';
-        toast.style.cssText = `
-          position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-          background: #10B981; color: white; padding: 10px 24px; border-radius: 20px;
-          font-weight: 600; font-size: 0.85rem; opacity: 0;
-          transition: opacity 0.3s ease; z-index: 1000; pointer-events: none;
-        `;
-        document.body.appendChild(toast);
-      }
-      toast.textContent = '✓ Project saved';
-      toast.style.opacity = '1';
-      setTimeout(() => { toast.style.opacity = '0'; }, 1500);
-    }
-
-    // === EVENT HANDLERS ===
-    function setupEventListeners() {
-      // Project name
-      document.getElementById('input-project-name').addEventListener('input', (e) => {
-        currentProject.name = e.target.value || 'Untitled Project';
-        APP_STATE.hasUnsavedChanges = true;
-      });
-
-      // Level count
-      document.getElementById('select-level-count').addEventListener('change', (e) => {
-        const count = parseInt(e.target.value);
-        updateLevelCount(count);
-      });
-
-      // Default timer
-      document.getElementById('select-default-timer').addEventListener('change', (e) => {
-        currentProject.defaultTimer = parseInt(e.target.value);
-        APP_STATE.hasUnsavedChanges = true;
-      });
-
-      // Caption
-      document.getElementById('input-caption').addEventListener('input', (e) => {
-        currentProject.caption = e.target.value;
-        updateAllCaptions();
-        APP_STATE.hasUnsavedChanges = true;
-      });
-
-      // Freeze duration
-      document.getElementById('select-freeze-duration').addEventListener('change', (e) => {
-        currentProject.freezeDuration = parseInt(e.target.value);
-        APP_STATE.hasUnsavedChanges = true;
-      });
-
-      // Transition style
-      document.getElementById('select-transition-style').addEventListener('change', (e) => {
-        currentProject.transitionStyle = e.target.value;
-        APP_STATE.hasUnsavedChanges = true;
-      });
-
-      // Theme preset
-      document.getElementById('select-theme-preset').addEventListener('change', (e) => {
-        applyTheme(e.target.value);
-        renderSetupCanvas(); // Re-render thumbnails with new colors
-      });
-
-      // Custom color pickers
-      const colorMapping = {
-        'color-background': 'background',
-        'color-caption': 'captionText',
-        'color-subject': 'subjectText',
-        'color-timer': 'timerText',
-        'color-level-label': 'levelLabelText',
-        'color-puzzle-border': 'puzzleBorder',
-        'color-progress': 'progressBar',
-        'color-progress-bg': 'progressBg',
-        'color-grid-gap': 'gridGap',
-      };
-      Object.entries(colorMapping).forEach(([elementId, propertyKey]) => {
-        document.getElementById(elementId).addEventListener('input', (e) => {
-          applyCustomColor(propertyKey, e.target.value);
-          renderSetupCanvas(); // Re-render with new grid gap / border colors
-        });
-      });
-
-      // Thumbnail settings
-      document.getElementById('slider-title-size').addEventListener('input', (e) => {
-        currentProject.thumbnail.titleSize = parseInt(e.target.value);
-        document.getElementById('thumbnail-title-size-value').textContent = e.target.value;
-        updateAllCaptions();
-        APP_STATE.hasUnsavedChanges = true;
-      });
-
-      document.getElementById('slider-border-width').addEventListener('input', (e) => {
-        currentProject.thumbnail.borderWidth = parseInt(e.target.value);
-        document.getElementById('thumbnail-border-value').textContent = e.target.value;
-        renderSetupCanvas();
-        APP_STATE.hasUnsavedChanges = true;
-      });
-
-      document.getElementById('slider-spacing').addEventListener('input', (e) => {
-        currentProject.thumbnail.spacing = parseInt(e.target.value);
-        document.getElementById('thumbnail-spacing-value').textContent = e.target.value;
-        renderSetupCanvas();
-        APP_STATE.hasUnsavedChanges = true;
-      });
-
-      document.getElementById('toggle-show-labels').addEventListener('change', (e) => {
-        currentProject.thumbnail.showLevelLabels = e.target.checked;
-        renderSetupCanvas();
-        APP_STATE.hasUnsavedChanges = true;
-      });
-
-      // Play button
-      document.getElementById('btn-play').addEventListener('click', () => {
-        startPlaySequence();
-      });
-
-      // Save button
-      document.getElementById('btn-save').addEventListener('click', () => {
-        if (StorageManager.saveProject(currentProject)) {
-          showSaveToast();
-          renderRecentProjects();
-          updateStorageMeter();
-        } else {
-          alert('Failed to save project. Storage may be full.');
+        // === PUZZLE ENGINE ===
+        function createDerangement(n) {
+            if (n <= 1) return [0]; const a = Array.from({ length: n }, (_, i) => i);
+            for (let att = 0; att < 100; att++) {
+                for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; }
+                let fp = false; for (let i = 0; i < n; i++)if (a[i] === i) { fp = true; break; } if (!fp) return a;
+            }
+            for (let i = 0; i < n - 1; i += 2) [a[i], a[i + 1]] = [a[i + 1], a[i]]; if (n % 2 !== 0 && n >= 3) [a[n - 1], a[0]] = [a[0], a[n - 1]]; return a;
         }
-      });
-
-      // New project button
-      document.getElementById('btn-new-project').addEventListener('click', () => {
-        if (APP_STATE.hasUnsavedChanges) {
-          const confirmed = confirm('You have unsaved changes. Create a new project anyway?');
-          if (!confirmed) return;
+        function shuffleLevel(lvl) { const t = lvl.gridSize * lvl.gridSize; lvl.shuffleState = createDerangement(t); return lvl.shuffleState; }
+        function renderPuzzleThumbnail(canvas, imgData, gridSize, shuffle, borderCol, gapCol) {
+            const ctx = canvas.getContext('2d'); const img = new Image();
+            img.onload = () => {
+                const s = Math.min(canvas.width, canvas.height); canvas.width = s; canvas.height = s; const ts = s / gridSize; ctx.clearRect(0, 0, s, s);
+                for (let i = 0; i < shuffle.length; i++) {
+                    const ci = shuffle[i]; const sr = Math.floor(ci / gridSize); const sc = ci % gridSize; const dr = Math.floor(i / gridSize); const dc = i % gridSize;
+                    ctx.drawImage(img, (sc / gridSize) * img.width, (sr / gridSize) * img.height, img.width / gridSize, img.height / gridSize, dc * ts, dr * ts, ts, ts);
+                }
+                ctx.strokeStyle = gapCol || '#0F172A'; ctx.lineWidth = 1; for (let r = 0; r <= gridSize; r++) { ctx.beginPath(); ctx.moveTo(0, r * ts); ctx.lineTo(s, r * ts); ctx.stroke(); ctx.beginPath(); ctx.moveTo(r * ts, 0); ctx.lineTo(r * ts, s); ctx.stroke(); }
+            };
+            img.onerror = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#F00'; ctx.font = '12px sans-serif'; ctx.fillText('Error', 4, 20); };
+            img.src = imgData;
         }
-        currentProject = createDefaultProject();
-        applyTheme(currentProject.themePreset);
-        renderControlPanel();
-        renderSetupCanvas();
-        APP_STATE.hasUnsavedChanges = false;
-        document.getElementById('app-container').className = 'showing-setup';
-        APP_STATE.currentPhase = 'setup';
-      });
 
-      // Play controls
-      document.getElementById('btn-pause').addEventListener('click', pausePlay);
-      document.getElementById('btn-skip').addEventListener('click', skipCurrentLevel);
-      document.getElementById('btn-stop').addEventListener('click', stopPlaySequence);
+        // === RECONSTRUCTION ENGINE ===
+        function createReconstructionController(level, durationMs, getElapsed, onSwap, onComplete) {
+            let cancelled = false;
+            let timeoutId = null;
+            const totalTiles = level.gridSize * level.gridSize;
+            let tiles = [...level.shuffleState];
 
-      // Hidden file input
-      document.getElementById('hidden-file-input').addEventListener('change', (e) => {
-        if (e.target.files && e.target.files[0]) {
-          handleImageUpload(e.target.files[0]);
-          e.target.value = ''; // Reset so same file can be re-uploaded
+            function getMisplaced() {
+                const m = [];
+                for (let i = 0; i < tiles.length; i++) {
+                    if (tiles[i] !== i) m.push(i);
+                }
+                return m;
+            }
+
+            function forceComplete() {
+                if (timeoutId) clearTimeout(timeoutId);
+                // Set all tiles to correct positions
+                for (let i = 0; i < tiles.length; i++) {
+                    if (tiles[i] !== i) {
+                        const targetPos = tiles.indexOf(i);
+                        if (targetPos !== -1 && targetPos !== i) {
+                            [tiles[i], tiles[targetPos]] = [tiles[targetPos], tiles[i]];
+                            if (onSwap) onSwap(i, targetPos, tiles[i], tiles[targetPos]);
+                        }
+                    }
+                }
+                // Final pass: ensure every tile is correct
+                for (let i = 0; i < tiles.length; i++) {
+                    if (tiles[i] !== i) {
+                        const correctPos = tiles.indexOf(i);
+                        if (correctPos !== -1) {
+                            [tiles[i], tiles[correctPos]] = [tiles[correctPos], tiles[i]];
+                            if (onSwap) onSwap(i, correctPos, tiles[i], tiles[correctPos]);
+                        }
+                    }
+                }
+                if (onComplete) onComplete();
+            }
+
+            function performNextSwap(startTime) {
+                if (cancelled) return;
+                const elapsed = getElapsed ? getElapsed() : (performance.now() - startTime);
+                const remaining = durationMs - elapsed;
+                const misplaced = getMisplaced();
+
+                if (misplaced.length === 0) {
+                    if (onComplete) onComplete();
+                    return;
+                }
+
+                if (remaining <= 0) {
+                    forceComplete();
+                    return;
+                }
+
+                const swapsRemaining = misplaced.length;
+                const idealDelay = remaining / swapsRemaining;
+                const jitter = (Math.random() - 0.5) * 0.6 * idealDelay;
+                const nextDelay = clamp(idealDelay + jitter, 30, 500);
+
+                const randomPos = misplaced[Math.floor(Math.random() * misplaced.length)];
+                const targetPos = tiles.indexOf(randomPos);
+
+                if (targetPos !== -1 && targetPos !== randomPos) {
+                    [tiles[randomPos], tiles[targetPos]] = [tiles[targetPos], tiles[randomPos]];
+                    if (onSwap) onSwap(randomPos, targetPos, tiles[randomPos], tiles[targetPos]);
+                }
+
+                timeoutId = setTimeout(() => performNextSwap(startTime), nextDelay);
+            }
+
+            return {
+                start: () => {
+                    cancelled = false;
+                    const startTime = performance.now();
+                    performNextSwap(startTime);
+                },
+                cancel: () => {
+                    cancelled = true;
+                    if (timeoutId) clearTimeout(timeoutId);
+                },
+                forceComplete,
+            };
         }
-      });
 
-      // Keyboard shortcuts
-      document.addEventListener('keydown', (e) => {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
-          return;
+        // === PLAY SEQUENCE ENGINE ===
+        function renderPlayPuzzle(container, level) {
+            container.innerHTML = '';
+            container.style.gridTemplateColumns = `repeat(${level.gridSize}, 1fr)`;
+            APP_STATE.currentTiles = [...level.shuffleState];
+
+            for (let i = 0; i < APP_STATE.currentTiles.length; i++) {
+                const tile = document.createElement('div');
+                tile.className = 'play-tile';
+                tile.dataset.currentPos = i;
+                const ci = APP_STATE.currentTiles[i];
+                const row = Math.floor(ci / level.gridSize);
+                const col = ci % level.gridSize;
+                tile.style.backgroundImage = `url(${level.imageData})`;
+                tile.style.backgroundSize = `${level.gridSize * 100}% ${level.gridSize * 100}%`;
+                tile.style.backgroundPosition = `${(col / (level.gridSize - 1)) * 100}% ${(row / (level.gridSize - 1)) * 100}%`;
+                container.appendChild(tile);
+            }
         }
-        if (APP_STATE.currentPhase === 'setup') {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            startPlaySequence();
-          }
-          if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-            e.preventDefault();
-            document.getElementById('btn-save').click();
-          }
-          if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
-            e.preventDefault();
-            document.getElementById('btn-new-project').click();
-          }
+
+        function updatePlayTile(pos, correctIdx, gridSize) {
+            const container = document.getElementById('play-puzzle-container');
+            const tile = container.children[pos];
+            if (!tile) return;
+            const row = Math.floor(correctIdx / gridSize);
+            const col = correctIdx % gridSize;
+            tile.style.backgroundPosition = `${(col / (gridSize - 1)) * 100}% ${(row / (gridSize - 1)) * 100}%`;
         }
-        if (APP_STATE.currentPhase === 'level_play' || APP_STATE.currentPhase === 'play_intro') {
-          if (e.code === 'Space') {
-            e.preventDefault();
-            pausePlay();
-          }
-          if (e.key === 'ArrowRight') {
-            e.preventDefault();
-            skipCurrentLevel();
-          }
-          if (e.key === 'Escape') {
-            e.preventDefault();
-            stopPlaySequence();
-          }
+
+        function startPlaySequence() {
+            if (currentProject.levels.length === 0) {
+                alert('Please add at least 2 levels before playing.');
+                return;
+            }
+            const missing = [];
+            currentProject.levels.forEach((lvl, i) => {
+                if (!lvl.imageData) missing.push(`Level ${i + 1} is missing an image.`);
+                if (!lvl.subject || !lvl.subject.trim()) missing.push(`Level ${i + 1} is missing a subject name.`);
+            });
+            if (missing.length > 0) {
+                alert('Cannot play yet:\n\n' + missing.join('\n'));
+                return;
+            }
+
+            APP_STATE.isPlaying = true;
+            APP_STATE.currentPhase = 'play_intro';
+            document.getElementById('app-container').className = 'showing-play';
+            document.getElementById('play-subject-reveal').classList.remove('visible');
+            document.getElementById('play-subject-reveal').textContent = '';
+            document.getElementById('play-puzzle-container').classList.remove('glow');
+            document.getElementById('pause-overlay').classList.remove('visible');
+            APP_STATE.isPaused = false;
+            APP_STATE.pauseElapsed = 0;
+
+            // Show intro briefly then start levels
+            document.getElementById('play-level-label').textContent = 'GET READY...';
+            document.getElementById('play-timer').textContent = '00:00.000';
+            document.getElementById('play-progress-fill').style.width = '0%';
+            document.getElementById('play-puzzle-container').innerHTML = '';
+
+            setTimeout(() => {
+                playLevelSequence(0);
+            }, 1200);
         }
-      });
 
-      // BeforeUnload
-      window.addEventListener('beforeunload', (e) => {
-        if (APP_STATE.hasUnsavedChanges) {
-          e.preventDefault();
-          e.returnValue = 'You have unsaved changes. Leave anyway?';
+        function playLevelSequence(index) {
+            if (!APP_STATE.isPlaying) return;
+            if (index >= currentProject.levels.length) {
+                finishAllLevels();
+                return;
+            }
+
+            APP_STATE.activeLevelIndex = index;
+            APP_STATE.currentPhase = 'level_play';
+            const level = currentProject.levels[index];
+            const timerDuration = (level.timer || currentProject.defaultTimer) * 1000;
+
+            // Show level card
+            document.getElementById('play-level-label').textContent = `LEVEL ${index + 1} / ${currentProject.levels.length}`;
+            document.getElementById('play-level-label').style.opacity = '1';
+            document.getElementById('play-subject-reveal').classList.remove('visible');
+            document.getElementById('play-subject-reveal').textContent = '';
+            document.getElementById('play-puzzle-container').classList.remove('glow');
+            document.getElementById('play-timer').textContent = '00:00.000';
+            document.getElementById('play-progress-fill').style.width = '0%';
+
+            // Render puzzle
+            renderPlayPuzzle(document.getElementById('play-puzzle-container'), level);
+
+            // Short delay for level card to be seen
+            setTimeout(() => {
+                if (!APP_STATE.isPlaying || APP_STATE.currentPhase !== 'level_play') return;
+                startLevelTimer(level, timerDuration, () => {
+                    // Level complete callback
+                    onLevelComplete(level, index);
+                });
+            }, 500);
         }
-      });
-    }
 
-    // === INITIALIZATION ===
-    function initialize() {
-      const activeId = localStorage.getItem(STORAGE_ACTIVE_KEY);
-      if (activeId) {
-        const project = StorageManager.loadProject(activeId);
-        if (project) {
-          currentProject = project;
+        function startLevelTimer(level, durationMs, onComplete) {
+            APP_STATE.playStartTime = performance.now();
+            APP_STATE.pauseElapsed = 0;
+            APP_STATE.isPaused = false;
+
+            let completed = false;
+            const container = document.getElementById('play-puzzle-container');
+
+            function getElapsed() {
+                if (APP_STATE.isPaused) return APP_STATE.pauseElapsed;
+                return APP_STATE.pauseElapsed + (performance.now() - APP_STATE.playStartTime);
+            }
+
+            function handleSwap(posA, posB, newValA, newValB) {
+                APP_STATE.currentTiles[posA] = newValA;
+                APP_STATE.currentTiles[posB] = newValB;
+                updatePlayTile(posA, newValA, level.gridSize);
+                updatePlayTile(posB, newValB, level.gridSize);
+            }
+
+            function handleReconstructionComplete() {
+                if (completed) return;
+                completed = true;
+                // Ensure all tiles visually correct
+                for (let i = 0; i < APP_STATE.currentTiles.length; i++) {
+                    updatePlayTile(i, i, level.gridSize);
+                    APP_STATE.currentTiles[i] = i;
+                }
+                // Glow + reveal handled by timer completion
+            }
+
+            const controller = createReconstructionController(
+                level, durationMs, getElapsed, handleSwap, handleReconstructionComplete
+            );
+            APP_STATE.reconstructionController = controller;
+            controller.start();
+
+            // Timer animation loop
+            function timerLoop() {
+                if (!APP_STATE.isPlaying || APP_STATE.currentPhase !== 'level_play') return;
+                if (completed) return;
+
+                const elapsed = getElapsed();
+                const progress = Math.min(elapsed / durationMs, 1);
+
+                document.getElementById('play-timer').textContent = formatTime(elapsed);
+                document.getElementById('play-progress-fill').style.width = (progress * 100) + '%';
+
+                if (progress >= 1 && !completed) {
+                    completed = true;
+                    if (APP_STATE.reconstructionController) {
+                        APP_STATE.reconstructionController.forceComplete();
+                    }
+                    // Glow + reveal
+                    document.getElementById('play-puzzle-container').classList.add('glow');
+                    document.getElementById('play-subject-reveal').textContent = level.subject;
+                    document.getElementById('play-subject-reveal').classList.add('visible');
+                    document.getElementById('play-progress-fill').style.width = '100%';
+                    document.getElementById('play-timer').textContent = formatTime(durationMs);
+
+                    // After freeze, call onComplete
+                    setTimeout(() => {
+                        if (APP_STATE.isPlaying && APP_STATE.currentPhase === 'level_play') {
+                            onComplete();
+                        }
+                    }, currentProject.freezeDuration * 1000);
+                    return;
+                }
+
+                if (!APP_STATE.isPaused) {
+                    APP_STATE.timerAnimationId = requestAnimationFrame(timerLoop);
+                }
+            }
+
+            APP_STATE.timerAnimationId = requestAnimationFrame(timerLoop);
         }
-      }
 
-      // If loaded project has no levels, initialize with default 10 levels
-      if (currentProject.levels.length === 0) {
-        for (let i = 0; i < 10; i++) {
-          currentProject.levels.push(createDefaultLevel(i));
+        function onLevelComplete(level, index) {
+            if (!APP_STATE.isPlaying) return;
+            if (APP_STATE.reconstructionController) {
+                APP_STATE.reconstructionController.cancel();
+                APP_STATE.reconstructionController = null;
+            }
+            if (APP_STATE.timerAnimationId) {
+                cancelAnimationFrame(APP_STATE.timerAnimationId);
+                APP_STATE.timerAnimationId = null;
+            }
+
+            // Transition to next level
+            const nextIndex = index + 1;
+            if (nextIndex >= currentProject.levels.length) {
+                finishAllLevels();
+                return;
+            }
+
+            // Apply transition style
+            const style = currentProject.transitionStyle;
+            const playCanvas = document.getElementById('play-canvas');
+            playCanvas.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+
+            if (style === 'fade') {
+                playCanvas.style.opacity = '0';
+            } else if (style === 'pop') {
+                playCanvas.style.opacity = '0';
+                playCanvas.style.transform = 'translate(-50%, -50%) scale(0.9)';
+            } else if (style === 'slide') {
+                playCanvas.style.opacity = '0';
+                playCanvas.style.transform = 'translate(calc(-50% + 40px), -50%)';
+            } else if (style === 'zoom') {
+                playCanvas.style.opacity = '0';
+                playCanvas.style.transform = 'translate(-50%, -50%) scale(0.8)';
+            }
+
+            setTimeout(() => {
+                // Reset transform
+                playCanvas.style.transition = 'none';
+                playCanvas.style.opacity = '1';
+                playCanvas.style.transform = 'translate(-50%, -50%) scale(1)';
+                // Force reflow
+                playCanvas.offsetHeight;
+                playCanvas.style.transition = 'opacity 0.4s ease';
+
+                playLevelSequence(nextIndex);
+            }, 350);
         }
-      }
 
-      applyTheme(currentProject.themePreset);
-      renderControlPanel();
-      renderSetupCanvas();
-      setupEventListeners();
-      updateStorageMeter();
+        function finishAllLevels() {
+            APP_STATE.isPlaying = false;
+            APP_STATE.currentPhase = 'end_screen';
+            if (APP_STATE.reconstructionController) {
+                APP_STATE.reconstructionController.cancel();
+                APP_STATE.reconstructionController = null;
+            }
+            if (APP_STATE.timerAnimationId) {
+                cancelAnimationFrame(APP_STATE.timerAnimationId);
+                APP_STATE.timerAnimationId = null;
+            }
 
-      console.log('Reveal Studio — Session 2: Level Management initialized');
-      console.log('Project:', currentProject.name, '| Levels:', currentProject.levels.length);
-    }
+            document.getElementById('app-container').className = 'showing-end';
+            renderEndScreen();
+        }
 
-    initialize();
-  </script>
+        function renderEndScreen() {
+            const container = document.getElementById('end-grid-container');
+            const levels = currentProject.levels;
+            const layout = calculateLayout(levels.length);
+            container.innerHTML = '';
+            container.style.gridTemplateColumns = `repeat(${layout.cols}, 1fr)`;
+            container.style.gridTemplateRows = `repeat(${layout.rows}, 1fr)`;
+
+            levels.forEach((level, i) => {
+                const card = document.createElement('div');
+                card.className = 'end-card';
+
+                const canvas = document.createElement('canvas');
+                canvas.width = 200;
+                canvas.height = 200;
+                card.appendChild(canvas);
+
+                const subjectLabel = document.createElement('div');
+                subjectLabel.className = 'end-subject';
+                subjectLabel.textContent = level.subject || `Level ${i + 1}`;
+                card.appendChild(subjectLabel);
+
+                container.appendChild(card);
+
+                // Render solved thumbnail (no shuffle — correct order)
+                requestAnimationFrame(() => {
+                    const solvedState = Array.from({ length: level.gridSize * level.gridSize }, (_, idx) => idx);
+                    renderPuzzleThumbnail(canvas, level.imageData, level.gridSize, solvedState, getCurrentColors().puzzleBorder, getCurrentColors().gridGap);
+                });
+            });
+        }
+
+        function pausePlay() {
+            if (!APP_STATE.isPlaying) return;
+            APP_STATE.isPaused = !APP_STATE.isPaused;
+            const overlay = document.getElementById('pause-overlay');
+            if (APP_STATE.isPaused) {
+                APP_STATE.pauseElapsed += performance.now() - APP_STATE.playStartTime;
+                if (APP_STATE.timerAnimationId) cancelAnimationFrame(APP_STATE.timerAnimationId);
+                if (APP_STATE.reconstructionController) APP_STATE.reconstructionController.cancel();
+                overlay.classList.add('visible');
+            } else {
+                APP_STATE.playStartTime = performance.now();
+                overlay.classList.remove('visible');
+                // Resume reconstruction
+                const level = currentProject.levels[APP_STATE.activeLevelIndex];
+                const remaining = (level.timer || currentProject.defaultTimer) * 1000 - APP_STATE.pauseElapsed;
+                if (remaining > 0) {
+                    const controller = createReconstructionController(
+                        level, (level.timer || currentProject.defaultTimer) * 1000,
+                        () => APP_STATE.isPaused ? APP_STATE.pauseElapsed : APP_STATE.pauseElapsed + (performance.now() - APP_STATE.playStartTime),
+                        (posA, posB, newValA, newValB) => {
+                            APP_STATE.currentTiles[posA] = newValA;
+                            APP_STATE.currentTiles[posB] = newValB;
+                            updatePlayTile(posA, newValA, level.gridSize);
+                            updatePlayTile(posB, newValB, level.gridSize);
+                        },
+                        () => { }
+                    );
+                    APP_STATE.reconstructionController = controller;
+                    controller.start();
+                }
+                // Restart timer loop
+                function resumeLoop() {
+                    if (!APP_STATE.isPlaying || APP_STATE.currentPhase !== 'level_play' || APP_STATE.isPaused) return;
+                    const elapsed = APP_STATE.isPaused ? APP_STATE.pauseElapsed : APP_STATE.pauseElapsed + (performance.now() - APP_STATE.playStartTime);
+                    const durationMs = (level.timer || currentProject.defaultTimer) * 1000;
+                    const progress = Math.min(elapsed / durationMs, 1);
+                    document.getElementById('play-timer').textContent = formatTime(elapsed);
+                    document.getElementById('play-progress-fill').style.width = (progress * 100) + '%';
+                    if (progress >= 1) {
+                        if (APP_STATE.reconstructionController) APP_STATE.reconstructionController.forceComplete();
+                        document.getElementById('play-puzzle-container').classList.add('glow');
+                        document.getElementById('play-subject-reveal').textContent = level.subject;
+                        document.getElementById('play-subject-reveal').classList.add('visible');
+                        setTimeout(() => { if (APP_STATE.isPlaying) onLevelComplete(level, APP_STATE.activeLevelIndex); }, currentProject.freezeDuration * 1000);
+                        return;
+                    }
+                    APP_STATE.timerAnimationId = requestAnimationFrame(resumeLoop);
+                }
+                APP_STATE.timerAnimationId = requestAnimationFrame(resumeLoop);
+            }
+        }
+
+        function skipCurrentLevel() {
+            if (!APP_STATE.isPlaying || APP_STATE.currentPhase !== 'level_play') return;
+            if (APP_STATE.reconstructionController) {
+                APP_STATE.reconstructionController.forceComplete();
+            }
+        }
+
+        function stopPlaySequence() {
+            APP_STATE.isPlaying = false;
+            if (APP_STATE.reconstructionController) {
+                APP_STATE.reconstructionController.cancel();
+                APP_STATE.reconstructionController = null;
+            }
+            if (APP_STATE.timerAnimationId) {
+                cancelAnimationFrame(APP_STATE.timerAnimationId);
+                APP_STATE.timerAnimationId = null;
+            }
+            APP_STATE.isPaused = false;
+            document.getElementById('app-container').className = 'showing-setup';
+            APP_STATE.currentPhase = 'setup';
+            document.getElementById('pause-overlay').classList.remove('visible');
+            document.getElementById('play-puzzle-container').innerHTML = '';
+            document.getElementById('play-timer').textContent = '00:00.000';
+            document.getElementById('play-progress-fill').style.width = '0%';
+            document.getElementById('play-subject-reveal').classList.remove('visible');
+            document.getElementById('play-subject-reveal').textContent = '';
+            document.getElementById('play-puzzle-container').classList.remove('glow');
+        }
+
+        // === LEVEL MANAGEMENT ===
+        function createDefaultLevel(index) {
+            return { index, imageData: null, imageFileName: '', gridSize: clamp(index + 2, 3, 20), subject: '', shuffleState: [], timer: null };
+        }
+        function updateLevelCount(newCount) {
+            const old = currentProject.levels.length;
+            if (newCount === old) return;
+            if (newCount > old) { for (let i = old; i < newCount; i++) currentProject.levels.push(createDefaultLevel(i)); }
+            else {
+                currentProject.levels.splice(newCount);
+                Object.keys(currentProject.timerExceptions).forEach(k => { if (parseInt(k) >= newCount) delete currentProject.timerExceptions[k]; });
+            }
+            currentProject.levels.forEach((l, i) => l.index = i);
+            APP_STATE.hasUnsavedChanges = true;
+            renderGridConfigList();
+            renderSetupCanvas();
+        }
+
+        function renderGridConfigList() {
+            const container = document.getElementById('grid-config-list');
+            const levels = currentProject.levels;
+            if (levels.length === 0) { container.innerHTML = '<div style="font-size:0.72rem;color:var(--panel-secondary);padding:8px 0;">Select number of levels above to configure.</div>'; return; }
+            container.innerHTML = '';
+            levels.forEach((level, i) => {
+                const row = document.createElement('div'); row.className = 'grid-config-row';
+                const lbl = document.createElement('span'); lbl.className = 'level-num'; lbl.textContent = `L${i + 1}`;
+                const gs = document.createElement('select');[3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 18, 20].forEach(sz => { const o = document.createElement('option'); o.value = sz; o.textContent = `${sz}×${sz}`; if (sz === level.gridSize) o.selected = true; gs.appendChild(o); });
+                gs.addEventListener('change', e => { level.gridSize = parseInt(e.target.value); shuffleLevel(level); renderSetupCanvas(); APP_STATE.hasUnsavedChanges = true; });
+                const si = document.createElement('input'); si.type = 'text'; si.placeholder = 'Subject name'; si.value = level.subject || ''; si.addEventListener('input', e => { level.subject = e.target.value; APP_STATE.hasUnsavedChanges = true; });
+                row.appendChild(lbl); row.appendChild(gs); row.appendChild(si); container.appendChild(row);
+            });
+        }
+
+        function renderSetupCanvas() {
+            const container = document.getElementById('puzzle-cards-container');
+            const levels = currentProject.levels;
+            const colors = getCurrentColors();
+            container.style.setProperty('--thumbnail-border', currentProject.thumbnail.borderWidth + 'px');
+            container.style.setProperty('--spacing', currentProject.thumbnail.spacing + 'px');
+            document.getElementById('end-grid-container').style.setProperty('--spacing', currentProject.thumbnail.spacing + 'px');
+            document.getElementById('end-grid-container').style.setProperty('--thumbnail-border', currentProject.thumbnail.borderWidth + 'px');
+
+            if (levels.length === 0) {
+                container.innerHTML = ''; container.style.gridTemplateColumns = ''; container.style.gridTemplateRows = '';
+                const empty = document.createElement('div'); empty.className = 'empty-state'; empty.innerHTML = '<span class="icon">🧩</span><span class="message">No levels configured yet</span><span class="hint">Select number of levels in the control panel</span>'; container.appendChild(empty); return;
+            }
+            const layout = calculateLayout(levels.length);
+            container.innerHTML = ''; container.style.gridTemplateColumns = `repeat(${layout.cols},1fr)`; container.style.gridTemplateRows = `repeat(${layout.rows},1fr)`;
+            const totalSlots = layout.rows * layout.cols;
+            container.style.justifyContent = (totalSlots > levels.length) ? 'center' : 'stretch';
+            container.style.alignContent = 'center';
+
+            levels.forEach((level, i) => {
+                const card = document.createElement('div'); card.className = 'puzzle-card ' + (level.imageData ? 'has-image' : 'no-image');
+                if (currentProject.thumbnail.showLevelLabels) { const le = document.createElement('div'); le.className = 'card-level-label'; le.textContent = `LEVEL ${i + 1}`; card.appendChild(le); }
+                if (level.imageData && level.shuffleState && level.shuffleState.length > 0) { const c = document.createElement('canvas'); c.width = 200; c.height = 200; card.appendChild(c); requestAnimationFrame(() => renderPuzzleThumbnail(c, level.imageData, level.gridSize, level.shuffleState, colors.puzzleBorder, colors.gridGap)); }
+                else { const ph = document.createElement('div'); ph.className = 'card-placeholder'; ph.innerHTML = `<span class="icon">📷</span><span>Click to upload</span><span style="font-size:0.6rem;">Level ${i + 1}</span>`; card.appendChild(ph); }
+                if (level.imageData) { const sb = document.createElement('button'); sb.className = 'shuffle-btn'; sb.innerHTML = '🔄'; sb.title = 'Reshuffle'; sb.addEventListener('click', e => { e.stopPropagation(); shuffleLevel(level); renderSetupCanvas(); APP_STATE.hasUnsavedChanges = true; }); card.appendChild(sb); }
+                card.addEventListener('click', () => { pendingUploadLevelIndex = i; document.getElementById('hidden-file-input').click(); });
+                container.appendChild(card);
+            });
+        }
+
+        function handleImageUpload(file) {
+            if (pendingUploadLevelIndex === null) return; const level = currentProject.levels[pendingUploadLevelIndex]; if (!level) return;
+            const reader = new FileReader(); reader.onload = e => { level.imageData = e.target.result; level.imageFileName = file.name; if (!level.shuffleState || level.shuffleState.length === 0) shuffleLevel(level); renderSetupCanvas(); APP_STATE.hasUnsavedChanges = true; pendingUploadLevelIndex = null; }; reader.readAsDataURL(file);
+        }
+
+        // === UI ===
+        function renderControlPanel() {
+            document.getElementById('input-project-name').value = currentProject.name;
+            document.getElementById('select-level-count').value = currentProject.levels.length || 10;
+            document.getElementById('select-default-timer').value = currentProject.defaultTimer;
+            document.getElementById('input-caption').value = currentProject.caption;
+            document.getElementById('select-freeze-duration').value = currentProject.freezeDuration;
+            document.getElementById('select-transition-style').value = currentProject.transitionStyle;
+            document.getElementById('select-theme-preset').value = currentProject.themePreset;
+            document.getElementById('slider-title-size').value = currentProject.thumbnail.titleSize;
+            document.getElementById('slider-border-width').value = currentProject.thumbnail.borderWidth;
+            document.getElementById('slider-spacing').value = currentProject.thumbnail.spacing;
+            document.getElementById('toggle-show-labels').checked = currentProject.thumbnail.showLevelLabels;
+            document.getElementById('thumbnail-title-size-value').textContent = currentProject.thumbnail.titleSize;
+            document.getElementById('thumbnail-border-value').textContent = currentProject.thumbnail.borderWidth;
+            document.getElementById('thumbnail-spacing-value').textContent = currentProject.thumbnail.spacing;
+            updateAllCaptions(); updateCustomColorsUI(currentProject.themePreset); updateStorageMeter(); renderRecentProjects(); renderGridConfigList();
+        }
+
+        function updateAllCaptions() {
+            const c = currentProject.caption || '';
+            document.getElementById('setup-caption').textContent = c; document.getElementById('play-caption').textContent = c; document.getElementById('end-caption').textContent = c;
+            document.getElementById('setup-caption').style.fontSize = currentProject.thumbnail.titleSize + 'px';
+            document.getElementById('end-caption').style.fontSize = currentProject.thumbnail.titleSize + 'px';
+        }
+
+        function updateStorageMeter() {
+            const u = StorageManager.getStorageUsage(); document.getElementById('storage-usage-text').textContent = `${u.usedMB} MB / ${MAX_STORAGE_MB} MB`;
+            const f = document.getElementById('storage-meter-fill'); f.style.width = Math.min(parseFloat(u.percentOfLimit), 100) + '%'; f.classList.remove('warning', 'danger');
+            const p = parseFloat(u.percentOfLimit); if (p > 80) f.classList.add('danger'); else if (p > 60) f.classList.add('warning');
+        }
+
+        function renderRecentProjects() {
+            const list = document.getElementById('recent-projects-list'); const projects = StorageManager.getAllProjects();
+            if (projects.length === 0) { list.innerHTML = '<div style="font-size:0.72rem;color:var(--panel-secondary);padding:6px 0;">No saved projects yet.</div>'; return; }
+            list.innerHTML = ''; projects.slice(0, 5).forEach(p => { const d = document.createElement('div'); d.className = 'recent-item'; const date = new Date(p.modifiedAt).toLocaleDateString(); d.innerHTML = `<span class="project-name">${escapeHTML(p.name)}</span><span class="project-meta">${p.levelCount} lvls · ${date}</span>`; d.title = 'Click to load'; d.addEventListener('click', () => loadProjectById(p.id)); list.appendChild(d); });
+        }
+
+        function loadProjectById(id) {
+            const p = StorageManager.loadProject(id); if (p) { currentProject = p; applyTheme(currentProject.themePreset); renderControlPanel(); renderSetupCanvas(); APP_STATE.hasUnsavedChanges = false; }
+        }
+
+        function showSaveToast() {
+            let t = document.getElementById('save-toast'); if (!t) { t = document.createElement('div'); t.id = 'save-toast'; t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#10B981;color:white;padding:10px 24px;border-radius:20px;font-weight:600;font-size:0.85rem;opacity:0;transition:opacity 0.3s;z-index:1000;pointer-events:none;'; document.body.appendChild(t); }
+            t.textContent = '✓ Project saved'; t.style.opacity = '1'; setTimeout(() => { t.style.opacity = '0'; }, 1500);
+        }
+
+        // === EVENT HANDLERS ===
+        function setupEventListeners() {
+            document.getElementById('input-project-name').addEventListener('input', e => { currentProject.name = e.target.value || 'Untitled Project'; APP_STATE.hasUnsavedChanges = true; });
+            document.getElementById('select-level-count').addEventListener('change', e => updateLevelCount(parseInt(e.target.value)));
+            document.getElementById('select-default-timer').addEventListener('change', e => { currentProject.defaultTimer = parseInt(e.target.value); APP_STATE.hasUnsavedChanges = true; });
+            document.getElementById('input-caption').addEventListener('input', e => { currentProject.caption = e.target.value; updateAllCaptions(); APP_STATE.hasUnsavedChanges = true; });
+            document.getElementById('select-freeze-duration').addEventListener('change', e => { currentProject.freezeDuration = parseInt(e.target.value); APP_STATE.hasUnsavedChanges = true; });
+            document.getElementById('select-transition-style').addEventListener('change', e => { currentProject.transitionStyle = e.target.value; APP_STATE.hasUnsavedChanges = true; });
+            document.getElementById('select-theme-preset').addEventListener('change', e => { applyTheme(e.target.value); renderSetupCanvas(); });
+            const cm = { 'color-background': 'background', 'color-caption': 'captionText', 'color-subject': 'subjectText', 'color-timer': 'timerText', 'color-level-label': 'levelLabelText', 'color-puzzle-border': 'puzzleBorder', 'color-progress': 'progressBar', 'color-progress-bg': 'progressBg', 'color-grid-gap': 'gridGap' };
+            Object.entries(cm).forEach(([eid, key]) => { document.getElementById(eid).addEventListener('input', e => { applyCustomColor(key, e.target.value); renderSetupCanvas(); }); });
+            document.getElementById('slider-title-size').addEventListener('input', e => { currentProject.thumbnail.titleSize = parseInt(e.target.value); document.getElementById('thumbnail-title-size-value').textContent = e.target.value; updateAllCaptions(); APP_STATE.hasUnsavedChanges = true; });
+            document.getElementById('slider-border-width').addEventListener('input', e => { currentProject.thumbnail.borderWidth = parseInt(e.target.value); document.getElementById('thumbnail-border-value').textContent = e.target.value; renderSetupCanvas(); APP_STATE.hasUnsavedChanges = true; });
+            document.getElementById('slider-spacing').addEventListener('input', e => { currentProject.thumbnail.spacing = parseInt(e.target.value); document.getElementById('thumbnail-spacing-value').textContent = e.target.value; renderSetupCanvas(); APP_STATE.hasUnsavedChanges = true; });
+            document.getElementById('toggle-show-labels').addEventListener('change', e => { currentProject.thumbnail.showLevelLabels = e.target.checked; renderSetupCanvas(); APP_STATE.hasUnsavedChanges = true; });
+            document.getElementById('btn-play').addEventListener('click', startPlaySequence);
+            document.getElementById('btn-save').addEventListener('click', () => { if (StorageManager.saveProject(currentProject)) { showSaveToast(); renderRecentProjects(); updateStorageMeter(); } else alert('Save failed. Storage may be full.'); });
+            document.getElementById('btn-new-project').addEventListener('click', () => { if (APP_STATE.hasUnsavedChanges && !confirm('Unsaved changes. Continue?')) return; currentProject = createDefaultProject(); applyTheme(currentProject.themePreset); renderControlPanel(); renderSetupCanvas(); APP_STATE.hasUnsavedChanges = false; document.getElementById('app-container').className = 'showing-setup'; APP_STATE.currentPhase = 'setup'; });
+            document.getElementById('btn-pause').addEventListener('click', pausePlay);
+            document.getElementById('btn-skip').addEventListener('click', skipCurrentLevel);
+            document.getElementById('btn-stop').addEventListener('click', stopPlaySequence);
+            document.getElementById('hidden-file-input').addEventListener('change', e => { if (e.target.files && e.target.files[0]) { handleImageUpload(e.target.files[0]); e.target.value = ''; } });
+            document.addEventListener('keydown', e => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+                if (APP_STATE.currentPhase === 'setup') { if (e.key === 'Enter') { e.preventDefault(); startPlaySequence(); } if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); document.getElementById('btn-save').click(); } }
+                if (APP_STATE.currentPhase === 'level_play') { if (e.code === 'Space') { e.preventDefault(); pausePlay(); } if (e.key === 'ArrowRight') { e.preventDefault(); skipCurrentLevel(); } if (e.key === 'Escape') { e.preventDefault(); stopPlaySequence(); } }
+            });
+            window.addEventListener('beforeunload', e => { if (APP_STATE.hasUnsavedChanges) { e.preventDefault(); e.returnValue = 'You have unsaved changes.'; } });
+        }
+
+        function initialize() {
+            const aid = localStorage.getItem(STORAGE_ACTIVE_KEY);
+            if (aid) { const p = StorageManager.loadProject(aid); if (p) currentProject = p; }
+            if (currentProject.levels.length === 0) { for (let i = 0; i < 10; i++)currentProject.levels.push(createDefaultLevel(i)); }
+            applyTheme(currentProject.themePreset); renderControlPanel(); renderSetupCanvas(); setupEventListeners(); updateStorageMeter();
+            console.log('Reveal Studio — Session 3: Play Phase Engine ready');
+        }
+        initialize();
+    </script>
 </body>
+
 </html>
