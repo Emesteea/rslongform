@@ -868,6 +868,337 @@
         // Run init when DOM is fully loaded
         window.addEventListener('DOMContentLoaded', init);
 
+        // --- 8. PHASE TRANSITION SYSTEM ---
+        function transitionToPhase(newPhase) {
+            APP_STATE.currentPhase = newPhase;
+            document.getElementById('setup-canvas').classList.add('hidden');
+            document.getElementById('play-canvas').classList.add('hidden');
+            document.getElementById('end-canvas').classList.add('hidden');
+
+            if (newPhase === 'setup') {
+                document.getElementById('setup-canvas').classList.remove('hidden');
+                renderSetupCanvas();
+            } else if (newPhase === 'play_intro' || newPhase === 'level_play') {
+                document.getElementById('play-canvas').classList.remove('hidden');
+            } else if (newPhase === 'end_screen') {
+                document.getElementById('end-canvas').classList.remove('hidden');
+                // End screen rendering will be handled in Session 4
+            }
+        }
+
+        // --- 9. PLAY SEQUENCE CONTROLLER ---
+        async function startPlaySequence() {
+            // Validation
+            const errors = [];
+            activeProject.levels.forEach((level, i) => {
+                if (!level.imageData) errors.push(`Level ${i + 1} missing image`);
+                if (!level.subject.trim()) errors.push(`Level ${i + 1} missing subject`);
+            });
+
+            if (errors.length > 0) {
+                alert("Cannot start play:\n" + errors.join("\n"));
+                return;
+            }
+
+            transitionToPhase('play_intro');
+            const playCaption = document.getElementById('play-caption');
+            playCaption.textContent = activeProject.caption;
+            playCaption.style.position = 'absolute';
+            playCaption.style.top = '5%';
+            playCaption.style.width = '100%';
+            playCaption.style.textAlign = 'center';
+            playCaption.style.fontSize = '2.5rem';
+            playCaption.style.fontWeight = '800';
+            playCaption.style.zIndex = '10';
+
+            // Brief Intro
+            await new Promise(resolve => setTimeout(resolve, 1500));
+            transitionToPhase('level_play');
+
+            for (let i = 0; i < activeProject.levels.length; i++) {
+                APP_STATE.activeLevelIndex = i;
+                if (APP_STATE.currentPhase !== 'level_play') break; // User stopped
+                await playLevel(activeProject.levels[i], i, activeProject.levels.length);
+            }
+
+            if (APP_STATE.currentPhase === 'level_play') {
+                transitionToPhase('end_screen');
+            }
+        }
+
+        function stopPlaySequence() {
+            if (APP_STATE.reconstructionController) APP_STATE.reconstructionController.cancel();
+            transitionToPhase('setup');
+        }
+
+        function skipCurrentLevel() {
+            if (APP_STATE.skipResolver) APP_STATE.skipResolver();
+        }
+
+        async function playLevel(level, index, total) {
+            return new Promise((resolve) => {
+                APP_STATE.skipResolver = () => {
+                    if (APP_STATE.reconstructionController) APP_STATE.reconstructionController.cancel();
+                    resolve();
+                };
+
+                const levelLabel = document.getElementById('play-level-label');
+                levelLabel.textContent = `LEVEL ${index + 1} / ${total}`;
+                levelLabel.style.position = 'absolute';
+                levelLabel.style.top = '15%';
+                levelLabel.style.width = '100%';
+                levelLabel.style.textAlign = 'center';
+                levelLabel.style.fontSize = '1.5rem';
+                levelLabel.style.color = 'var(--level-label)';
+                levelLabel.style.fontWeight = 'bold';
+
+                const container = document.getElementById('play-puzzle-container');
+                const tiles = renderPlayPuzzle(container, level);
+
+                const timerDisplay = document.getElementById('play-timer');
+                const progressFill = document.getElementById('play-progress-fill');
+                const subjectReveal = document.getElementById('play-subject-reveal');
+
+                // Reset UI
+                timerDisplay.textContent = "00:00.000";
+                progressFill.style.width = "0%";
+                subjectReveal.textContent = "";
+                subjectReveal.style.opacity = '0';
+                container.style.boxShadow = 'none';
+
+                // Setup Timer styling
+                timerDisplay.style.position = 'absolute';
+                timerDisplay.style.bottom = '20%';
+                timerDisplay.style.width = '100%';
+                timerDisplay.style.textAlign = 'center';
+                timerDisplay.style.fontSize = '3rem';
+                timerDisplay.style.fontFamily = 'var(--font-mono)';
+                timerDisplay.style.color = 'var(--timer)';
+
+                // Setup Progress Bar styling
+                const progBar = document.getElementById('play-progress-bar');
+                progBar.style.position = 'absolute';
+                progBar.style.bottom = '15%';
+                progBar.style.left = '10%';
+                progBar.style.width = '80%';
+                progBar.style.height = '10px';
+                progBar.style.backgroundColor = 'var(--progress-bg)';
+                progBar.style.borderRadius = '5px';
+
+                progressFill.style.height = '100%';
+                progressFill.style.backgroundColor = 'var(--progress)';
+                progressFill.style.borderRadius = '5px';
+                progressFill.style.transition = 'width 0.1s linear';
+
+                // Setup Subject Reveal styling
+                subjectReveal.style.position = 'absolute';
+                subjectReveal.style.bottom = '5%';
+                subjectReveal.style.width = '100%';
+                subjectReveal.style.textAlign = 'center';
+                subjectReveal.style.fontSize = '2rem';
+                subjectReveal.style.color = 'var(--subject)';
+                subjectReveal.style.fontWeight = 'bold';
+                subjectReveal.style.transition = 'opacity 0.5s ease';
+
+                // Target time overrides
+                const timerDurationMs = (level.timer || activeProject.defaultTimer) * 1000;
+
+                setTimeout(() => {
+                    APP_STATE.reconstructionController = createReconstructionController(level, timerDurationMs, tiles, container, () => {
+                        // On Complete (Timer Expires)
+                        container.style.boxShadow = `0 0 30px var(--progress)`;
+                        subjectReveal.textContent = `SUBJECT: ${level.subject}`;
+                        subjectReveal.style.opacity = '1';
+
+                        setTimeout(() => {
+                            resolve();
+                        }, activeProject.freezeDuration * 1000);
+                    });
+
+                    APP_STATE.reconstructionController.start(timerDurationMs, timerDisplay, progressFill);
+                }, 500);
+            });
+        }
+
+        // --- 10. RECONSTRUCTION ENGINE ---
+        function renderPlayPuzzle(container, level) {
+            container.innerHTML = '';
+            container.style.display = 'grid';
+            container.style.gridTemplateColumns = `repeat(${level.gridSize}, 1fr)`;
+            container.style.width = '40vw';
+            container.style.maxWidth = '600px';
+            container.style.aspectRatio = '1';
+            container.style.position = 'absolute';
+            container.style.top = '50%';
+            container.style.left = '50%';
+            container.style.transform = 'translate(-50%, -50%)';
+
+            const tiles = [...level.shuffleState];
+
+            for (let i = 0; i < tiles.length; i++) {
+                const tile = document.createElement('div');
+                tile.className = 'play-tile';
+                tile.id = `tile-${i}`;
+
+                const correctIdx = tiles[i];
+                const row = Math.floor(correctIdx / level.gridSize);
+                const col = correctIdx % level.gridSize;
+
+                tile.style.backgroundImage = `url(${level.imageData})`;
+                tile.style.backgroundSize = `${level.gridSize * 100}% ${level.gridSize * 100}%`;
+                tile.style.backgroundPosition = `${(col / (level.gridSize - 1)) * 100}% ${(row / (level.gridSize - 1)) * 100}%`;
+                tile.style.transition = 'background-position 0.35s cubic-bezier(0.4, 0, 0.2, 1)';
+                tile.style.border = '1px solid var(--grid-gap)';
+
+                container.appendChild(tile);
+            }
+            return tiles;
+        }
+
+        function createReconstructionController(level, totalDurationMs, tiles, container, onComplete) {
+            let swapTimeoutId = null;
+            let animFrameId = null;
+            let isCancelled = false;
+            let isPaused = false;
+            let pauseOffset = 0;
+            let lastPauseTime = null;
+
+            function getMisplacedIndices() {
+                const misplaced = [];
+                for (let i = 0; i < tiles.length; i++) {
+                    if (tiles[i] !== i) misplaced.push(i);
+                }
+                return misplaced;
+            }
+
+            function performNextSwap(startTime) {
+                if (isCancelled || isPaused) return;
+
+                const elapsed = performance.now() - startTime - pauseOffset;
+                const remaining = totalDurationMs - elapsed;
+                const misplaced = getMisplacedIndices();
+
+                if (misplaced.length === 0 || remaining <= 0) {
+                    // Force complete all remaining
+                    for (let i = 0; i < tiles.length; i++) {
+                        if (tiles[i] !== i) updateTileVisual(i, i, level.gridSize);
+                    }
+                    return;
+                }
+
+                const idealDelay = remaining / misplaced.length;
+                const jitter = (Math.random() - 0.5) * 0.6 * idealDelay;
+                const nextDelay = Math.max(30, Math.min(idealDelay + jitter, 500));
+
+                const randomIdx = misplaced[Math.floor(Math.random() * misplaced.length)];
+                const targetPos = tiles.indexOf(randomIdx);
+
+                if (targetPos !== -1 && targetPos !== randomIdx) {
+                    [tiles[randomIdx], tiles[targetPos]] = [tiles[targetPos], tiles[randomIdx]];
+                    updateTileVisual(randomIdx, tiles[randomIdx], level.gridSize);
+                    updateTileVisual(targetPos, tiles[targetPos], level.gridSize);
+                }
+
+                swapTimeoutId = setTimeout(() => performNextSwap(startTime), nextDelay);
+            }
+
+            function updateTileVisual(domIndex, correctIdx, gridSize) {
+                const tile = document.getElementById(`tile-${domIndex}`);
+                if (!tile) return;
+                const row = Math.floor(correctIdx / gridSize);
+                const col = correctIdx % gridSize;
+                tile.style.backgroundPosition = `${(col / (gridSize - 1)) * 100}% ${(row / (gridSize - 1)) * 100}%`;
+            }
+
+            function updateTimer(startTime, displayEl, progressEl) {
+                if (isCancelled) return;
+
+                if (!isPaused) {
+                    const elapsed = performance.now() - startTime - pauseOffset;
+                    if (elapsed >= totalDurationMs) {
+                        displayEl.textContent = formatTime(totalDurationMs);
+                        progressEl.style.width = "100%";
+                        onComplete();
+                        return;
+                    }
+
+                    displayEl.textContent = formatTime(elapsed);
+                    progressEl.style.width = `${(elapsed / totalDurationMs) * 100}%`;
+                }
+                animFrameId = requestAnimationFrame(() => updateTimer(startTime, displayEl, progressEl));
+            }
+
+            function formatTime(ms) {
+                const totalSeconds = ms / 1000;
+                const m = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+                const s = Math.floor(totalSeconds % 60).toString().padStart(2, '0');
+                const mls = Math.floor(ms % 1000).toString().padStart(3, '0');
+                return `${m}:${s}.${mls}`;
+            }
+
+            return {
+                start: (duration, displayEl, progressEl) => {
+                    isCancelled = false;
+                    const startTime = performance.now();
+                    performNextSwap(startTime);
+                    updateTimer(startTime, displayEl, progressEl);
+                },
+                cancel: () => {
+                    isCancelled = true;
+                    clearTimeout(swapTimeoutId);
+                    cancelAnimationFrame(animFrameId);
+                },
+                togglePause: () => {
+                    if (isPaused) {
+                        isPaused = false;
+                        pauseOffset += performance.now() - lastPauseTime;
+                        document.getElementById('pause-overlay').style.opacity = '0';
+                        performNextSwap(performance.now() - pauseOffset); // Resume swapping loop
+                    } else {
+                        isPaused = true;
+                        lastPauseTime = performance.now();
+                        clearTimeout(swapTimeoutId);
+                        document.getElementById('pause-overlay').style.opacity = '1';
+                    }
+                }
+            };
+        }
+
+        // --- 11. BIND CONTROLS ---
+        document.getElementById('btn-play').addEventListener('click', startPlaySequence);
+        document.getElementById('btn-stop').addEventListener('click', stopPlaySequence);
+        document.getElementById('btn-skip').addEventListener('click', skipCurrentLevel);
+        document.getElementById('btn-pause').addEventListener('click', () => {
+            if (APP_STATE.reconstructionController) APP_STATE.reconstructionController.togglePause();
+        });
+
+        // Setup bottom controls bar styling
+        const playControls = document.getElementById('play-controls');
+        playControls.style.position = 'absolute';
+        playControls.style.bottom = '10%';
+        playControls.style.width = '100%';
+        playControls.style.display = 'flex';
+        playControls.style.justifyContent = 'center';
+        playControls.style.gap = '20px';
+
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+
+            if (APP_STATE.currentPhase === 'setup' && e.key === 'Enter') {
+                startPlaySequence();
+            }
+
+            if (APP_STATE.currentPhase === 'level_play') {
+                if (e.code === 'Space') {
+                    e.preventDefault();
+                    if (APP_STATE.reconstructionController) APP_STATE.reconstructionController.togglePause();
+                }
+                if (e.key === 'ArrowRight') skipCurrentLevel();
+                if (e.key === 'Escape') stopPlaySequence();
+            }
+        });
+
     </script>
 </body>
 
