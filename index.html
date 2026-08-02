@@ -1199,6 +1199,322 @@
             }
         });
 
+        // --- 12. END SCREEN ENGINE ---
+        function renderEndScreen() {
+            const container = document.getElementById('end-grid-container');
+            const placeholder = document.querySelector('#end-canvas .placeholder-text');
+            container.innerHTML = '';
+
+            const count = activeProject.levels.length;
+            if (count === 0) {
+                placeholder.style.display = 'block';
+                return;
+            }
+            placeholder.style.display = 'none';
+
+            // Reuse the layout algorithm from Setup
+            const layout = calculateLayout(count);
+            container.style.display = 'grid';
+            container.style.gridTemplateColumns = `repeat(${layout.cols}, 1fr)`;
+            container.style.gridTemplateRows = `repeat(${layout.rows}, 1fr)`;
+            container.style.gap = `${activeProject.thumbnail.spacing}px`;
+            container.style.width = '85%';
+            container.style.height = '75%';
+            container.style.margin = '10% auto 0';
+
+            activeProject.levels.forEach((level, i) => {
+                const card = document.createElement('div');
+                card.className = 'puzzle-card';
+                card.style.border = `${activeProject.thumbnail.borderWidth}px solid var(--puzzle-border)`;
+                card.style.borderRadius = '8px';
+                card.style.position = 'relative';
+                card.style.overflow = 'hidden';
+                card.style.display = 'flex';
+                card.style.flexDirection = 'column';
+                card.style.backgroundColor = 'var(--panel-bg)';
+
+                // Level Label
+                if (activeProject.thumbnail.showLevelLabels) {
+                    const label = document.createElement('div');
+                    label.textContent = `LEVEL ${i + 1}`;
+                    label.style.textAlign = 'center';
+                    label.style.padding = '4px';
+                    label.style.color = 'var(--level-label)';
+                    label.style.fontSize = '0.8rem';
+                    label.style.fontWeight = 'bold';
+                    card.appendChild(label);
+                }
+
+                // Solved Canvas
+                const canvasWrapper = document.createElement('div');
+                canvasWrapper.style.flex = '1';
+                canvasWrapper.style.display = 'flex';
+                canvasWrapper.style.alignItems = 'center';
+                canvasWrapper.style.justifyContent = 'center';
+
+                if (level.imageData) {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 300; canvas.height = 300;
+                    canvas.style.width = '100%'; canvas.style.height = '100%'; canvas.style.objectFit = 'cover';
+
+                    // Generate a SOLVED state array (0, 1, 2, 3...)
+                    const solvedState = Array.from({ length: level.gridSize * level.gridSize }, (_, idx) => idx);
+                    renderPuzzleThumbnail(canvas, level.imageData, level.gridSize, solvedState);
+                    canvasWrapper.appendChild(canvas);
+                }
+                card.appendChild(canvasWrapper);
+
+                // Subject Reveal Text (End Screen Specific)
+                if (level.subject) {
+                    const subjectLabel = document.createElement('div');
+                    subjectLabel.textContent = level.subject;
+                    subjectLabel.style.textAlign = 'center';
+                    subjectLabel.style.padding = '6px';
+                    subjectLabel.style.backgroundColor = 'rgba(0,0,0,0.7)';
+                    subjectLabel.style.color = 'var(--subject)';
+                    subjectLabel.style.fontSize = '0.9rem';
+                    subjectLabel.style.fontWeight = 'bold';
+                    subjectLabel.style.position = 'absolute';
+                    subjectLabel.style.bottom = '0';
+                    subjectLabel.style.width = '100%';
+                    card.appendChild(subjectLabel);
+                }
+
+                container.appendChild(card);
+            });
+
+            const endCaption = document.getElementById('end-caption');
+            endCaption.textContent = activeProject.caption;
+            endCaption.style.position = 'absolute';
+            endCaption.style.top = '5%';
+            endCaption.style.width = '100%';
+            endCaption.style.textAlign = 'center';
+            endCaption.style.fontSize = `${activeProject.thumbnail.titleSize}px`;
+            endCaption.style.fontWeight = '800';
+            endCaption.style.color = 'var(--caption)';
+        }
+
+        // --- UPDATE: PLAY SEQUENCE TO END SCREEN ---
+        // Modify the end of `startPlaySequence()` from Session 3 to call the new render function
+        // Replace: if (APP_STATE.currentPhase === 'level_play') { transitionToPhase('end_screen'); }
+        // With:
+        /*
+          if (APP_STATE.currentPhase === 'level_play') {
+            transitionToPhase('end_screen');
+            renderEndScreen();
+          }
+        */
+
+        // --- 13. DATA & STORAGE MANAGEMENT ---
+        const StorageManagerReal = {
+            getIndex() {
+                const raw = localStorage.getItem('rs_lf_project_index');
+                return raw ? JSON.parse(raw) : [];
+            },
+
+            saveProject(project) {
+                project.modifiedAt = Date.now();
+
+                try {
+                    localStorage.setItem(`rs_lf_project_${project.id}`, JSON.stringify(project));
+
+                    const index = this.getIndex();
+                    const existing = index.findIndex(p => p.id === project.id);
+                    const entry = {
+                        id: project.id,
+                        name: project.name,
+                        createdAt: project.createdAt,
+                        modifiedAt: project.modifiedAt,
+                        levelCount: project.levels.length,
+                    };
+
+                    if (existing >= 0) index[existing] = entry;
+                    else index.unshift(entry); // Add to top
+
+                    localStorage.setItem('rs_lf_project_index', JSON.stringify(index));
+                    localStorage.setItem('rs_lf_active_project_id', project.id);
+
+                    updateStorageMeter();
+                    updateRecentProjectsList();
+                } catch (e) {
+                    if (e.name === 'QuotaExceededError') {
+                        alert('Storage is full! Please delete older projects to save this one.');
+                    }
+                }
+            },
+
+            loadProject(id) {
+                const raw = localStorage.getItem(`rs_lf_project_${id}`);
+                if (!raw) return null;
+                localStorage.setItem('rs_lf_active_project_id', id);
+                return JSON.parse(raw);
+            },
+
+            getStorageUsage() {
+                let totalBytes = 0;
+                for (let i = 0; i < localStorage.length; i++) {
+                    const key = localStorage.key(i);
+                    if (key.startsWith('rs_lf_')) {
+                        totalBytes += localStorage.getItem(key).length * 2; // UTF-16
+                    }
+                }
+                return {
+                    usedBytes: totalBytes,
+                    usedMB: (totalBytes / (1024 * 1024)).toFixed(2),
+                    percentOfLimit: ((totalBytes / (5 * 1024 * 1024)) * 100).toFixed(1),
+                };
+            }
+        };
+
+        function updateStorageMeter() {
+            const usage = StorageManagerReal.getStorageUsage();
+            const meter = document.getElementById('storage-meter');
+            meter.textContent = `Storage: ${usage.usedMB} MB used`;
+            if (usage.percentOfLimit > 80) {
+                meter.style.color = '#EF4444'; // Red warning
+                meter.textContent += ' (Warning: Approaching Limit)';
+            } else {
+                meter.style.color = 'var(--panel-secondary)';
+            }
+        }
+
+        function updateRecentProjectsList() {
+            const list = document.getElementById('recent-projects-list');
+            const index = StorageManagerReal.getIndex();
+
+            if (index.length === 0) {
+                list.innerHTML = 'No recent projects.';
+                return;
+            }
+
+            list.innerHTML = '';
+            // Show top 5
+            index.slice(0, 5).forEach(proj => {
+                const item = document.createElement('div');
+                item.style.padding = '8px';
+                item.style.backgroundColor = proj.id === activeProject.id ? 'var(--input-border)' : 'transparent';
+                item.style.border = '1px solid var(--border-color)';
+                item.style.borderRadius = '6px';
+                item.style.marginBottom = '6px';
+                item.style.cursor = 'pointer';
+
+                const date = new Date(proj.modifiedAt).toLocaleDateString();
+                item.innerHTML = `<strong>${proj.name}</strong><br><span style="font-size:0.75rem">${proj.levelCount} Levels • ${date}</span>`;
+
+                item.onclick = () => {
+                    if (confirm('Load this project? Unsaved changes will be lost.')) {
+                        const loaded = StorageManagerReal.loadProject(proj.id);
+                        if (loaded) {
+                            activeProject = loaded;
+                            init(); // Re-initialize UI with loaded data
+                        }
+                    }
+                };
+
+                list.appendChild(item);
+            });
+        }
+
+        // --- 14. TIMER EXCEPTIONS UI ---
+        function renderTimerExceptions() {
+            const list = document.getElementById('timer-exceptions-list');
+            list.innerHTML = '';
+
+            Object.keys(activeProject.timerExceptions).forEach(levelIndex => {
+                const row = document.createElement('div');
+                row.style.display = 'flex';
+                row.style.gap = '8px';
+                row.style.marginTop = '8px';
+                row.style.alignItems = 'center';
+
+                const label = document.createElement('span');
+                label.textContent = `Level ${parseInt(levelIndex) + 1}:`;
+                label.style.fontSize = '0.85rem';
+
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.value = activeProject.timerExceptions[levelIndex];
+                input.style.width = '60px';
+                input.style.padding = '4px';
+                input.onchange = (e) => {
+                    activeProject.timerExceptions[levelIndex] = parseInt(e.target.value);
+                    activeProject.levels[levelIndex].timer = parseInt(e.target.value);
+                    triggerAutoSave();
+                };
+
+                const removeBtn = document.createElement('button');
+                removeBtn.textContent = '✕';
+                removeBtn.style.padding = '4px 8px';
+                removeBtn.onclick = () => {
+                    delete activeProject.timerExceptions[levelIndex];
+                    activeProject.levels[levelIndex].timer = null;
+                    renderTimerExceptions();
+                    triggerAutoSave();
+                };
+
+                row.appendChild(label);
+                row.appendChild(input);
+                row.appendChild(removeBtn);
+                list.appendChild(row);
+            });
+        }
+
+        document.getElementById('btn-add-exception').addEventListener('click', () => {
+            // Add default exception for Level 1 if it doesn't exist
+            const availableLevels = activeProject.levels.map((_, i) => i);
+            const unassigned = availableLevels.find(i => !activeProject.timerExceptions[i]);
+
+            if (unassigned !== undefined) {
+                activeProject.timerExceptions[unassigned] = activeProject.defaultTimer;
+                activeProject.levels[unassigned].timer = activeProject.defaultTimer;
+                renderTimerExceptions();
+                triggerAutoSave();
+            }
+        });
+
+        // --- 15. AUTO-SAVE & CONTROLS BINDING ---
+        let autoSaveTimeout;
+        function triggerAutoSave() {
+            clearTimeout(autoSaveTimeout);
+            autoSaveTimeout = setTimeout(() => {
+                StorageManagerReal.saveProject(activeProject);
+            }, 800);
+        }
+
+        // Bind to Project Name input
+        document.getElementById('input-project-name').addEventListener('input', (e) => {
+            activeProject.name = e.target.value;
+            triggerAutoSave();
+        });
+
+        // Bind Default Timer input
+        document.getElementById('input-timer').addEventListener('input', (e) => {
+            activeProject.defaultTimer = parseInt(e.target.value);
+            triggerAutoSave();
+        });
+
+        // Manual Save Button
+        document.getElementById('btn-save').addEventListener('click', () => {
+            StorageManagerReal.saveProject(activeProject);
+            const btn = document.getElementById('btn-save');
+            btn.textContent = '✓ SAVED';
+            setTimeout(() => btn.textContent = '💾 SAVE', 2000);
+        });
+
+        // New Project Button
+        document.getElementById('btn-new').addEventListener('click', () => {
+            if (confirm('Create new project? Make sure your current project is saved.')) {
+                activeProject = JSON.parse(JSON.stringify(DEFAULT_PROJECT));
+                activeProject.id = generateUUID();
+                init(); // Re-initialize UI
+            }
+        });
+
+        // Hook triggerAutoSave into existing inputs (Add these to the end of your init() function)
+        // document.getElementById('select-theme').addEventListener('change', triggerAutoSave);
+        // document.getElementById('input-caption').addEventListener('input', triggerAutoSave);
+        // etc...
+
     </script>
 </body>
 
